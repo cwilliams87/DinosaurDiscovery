@@ -1,0 +1,69 @@
+10  REM FOREST
+20 *FX13,6
+30 ONERRORCLS:IFERR=17THENPRINT'" Please wait.":CHAIN"SAVE" ELSEREPORT:PRINT" at line ";ERL:END
+40 MODE1:VDU23,1,0;0;0;0;19,2,4,0;0,19,1,2,0;0,19,3,3,0;0:X%=RND(-L%):L%=RND(2^19):*FX4 1
+50 VDU28,0,7,39,0:COLOUR130:CLS:PRINTTAB(2,2)"You are in a forest.":VDU28,0,31,39,8:COLOUR128:CLS:*FX11 0
+60 PROCTREE(1040,800):PROCTREE(1184,772):PROCTREE(900,812):PROCTREE(820,788)
+70 PRINT''"  The path is blocked by vines and"''"  creepers, growing between the trees."''''"  Do you want to try to get through"''"  the forest?"
+80 PRINT'''TAB(8)"Yes or No."'''"  Which?  ";:PROCA
+90 REPEAT:REPEAT:*FX202,32,7
+100 G%=INKEY(5):UNTILG%=78ORG%=89:IFG%=78PRINT"No";ELSEPRINT"Yes";
+110 UNTILNOTFNDELETE(14):IFG%=78 CLS:PROCSPACE
+120 IF(T%AND32)=0CLS:PRINTTAB(2,4)"You do not have anything that you can"''"  use to cut through the creepers."''"  You will have to turn back.":PROCSPACE
+130 IFFNTOOLS=FALSE CLS:PRINTTAB(2,2)"That won't help you to cut"''"  through the vines and creepers."''''"  Do you want to try again?":GOTO80
+140 CLS:PRINTTAB(2,2)"With the axe, you can cut through most"'"  of the creepers.  But some of the"''"  creepers are magic."'''
+150 PRINT"  To get past the magic creepers, you"''"  need to use a magic word.  The magic"''"  word is given in code, and you"''"  must work out what the word is."''
+160 PRINT'"   Press the SPACE BAR to continue.":*FX21,0
+170 REPEATUNTILGET=32:CLS
+180 X%=RND(4)-2:IFX%=0 X%=-2
+190 CLS:PRINT'''"  In this code, ";
+200 FORY%=65TO69:PRINTTAB(17)CHR$(Y%)" stands for ";CHR$(65+(Y%-39+X%)MOD26)", ":NEXT:PRINTTAB(20)"and so on."''
+210 RESTORE320:FORY%=1TORND(35):READA$:NEXT:B$="":FORZ%=1TOLENA$:B$=B$+CHR$(65+(ASCMID$(A$,Z%,1)-39-X%)MOD26):NEXT
+220 GCOL0,2:MOVE928,364:PLOT0,0,64:PLOT81,62+32*LENB$,-64:PLOT81,0,64
+230 PRINT"  In code, the magic word is ";:COLOUR130:PRINT" "B$:COLOUR128:PRINT''"  What is the magic word?"''"  Type your answer here:"
+240 GCOL0,1:MOVE928,208:PLOT1,0,64:PLOT1,64+32*LENB$,0:PLOT1,0,-64:PLOT1,-64-32*LENB$,0
+250 FORZ%=1TOLENA$:REPEATG=GET:IFG<>ASCMID$(A$,Z%,1) SOUND&10,-15,6,5
+260 UNTILG=ASCMID$(A$,Z%,1):PRINTTAB(29+Z%,16)CHR$G:NEXT
+270 ENVELOPE2,1,1,-1,1,1,2,1,126,-3,-1,-2,O%*25,O%*18:SOUND1,2,200,5
+280 IFP%=3ORP%=9 P%=12-P%:A%=A%OR(4+8+16)
+290 CLS:PRINT''"  Correct - the magic word was ";A$"."'''"  Using the magic word, and the axe, you"''"  can walk through the forest safely.":PROCSPACE
+300  
+310  
+320 DATA DOWN,ROPE,SWAMP,OPEN,NAME,SHED,DESERT,NORTH,DIARY,ROAD,SHIP,UNDER,REEF,NOON,ISLAND
+330 DATA COMPASS,TORCH,KEYS,WATCH,CHART,CRYSTAL,MAPS,FOSSIL
+340 DATA TUNNEL,MINE,MUSEUM,TIDE,WATER,BOAT,HERMIT
+350 DATA WRECK,TRACK,MOUNTAIN,BOOKS,CARVE
+380  
+390 DEFFNTOOLS:CLS:PRINTTAB(2,2)"What will you use to cut your way"''"  through the forest?"'
+400 PRINT'"  You are carrying..."'
+410 Z%=1:RESTORE490:FORI=1TO14:READA$:IF(T%ANDZ%)PRINTTAB(9)A$
+420 Z%=2*Z%:NEXT:PRINT''"  Which one of these do you want to"''"  use, (or None of them)?"':PRINTTAB(5);:PROCA
+430 REPEAT:X%=0:*FX202,32,7
+440 G=INKEY(5):IFG=78 A$="None":UNTIL1:GOTO470
+450 RESTORE490:Z%=1:FORY%=1TO14:READA$:IFG=ASC(A$)AND(Z%ANDT%) Y%=16:X%=Z%
+460 Z%=2*Z%:NEXT:UNTILY%=17
+470 PRINTA$;" ";:IFFNDELETE(9) GOTO430
+480 =(X%=32)
+490 DATACompass,Torch,Rope,Keys,Watch,Axe,Bag,Sea chart,Yellow crystals in bag,Green crystals in bag,Violet crystals in bag,Egg (yellow),Egg (green),Egg (violet)
+500  
+510 DEFPROCSPACE:VDU28,0,7,39,0:COLOUR130:PRINTTAB(2,2)SPC(21):COLOUR128:VDU28,0,31,39,8
+520 PRINTTAB(9,14)"You leave the forest."TAB(4,17)"Press the SPACE BAR to continue.":*FX21,0
+530 REPEATUNTILGET=32:CLS:PRINTTAB(12,7)"Please wait."
+540 CHAIN"WANDER"
+550  
+560 DEFPROCA:COLOUR2:COLOUR131:VDU240,241:COLOUR3:COLOUR128:VDU32,32:ENDPROC
+570  
+580 DEFFNDELETE(X%)
+590 REPEATY%=GET:UNTILY%=13ORY%=127
+600 IFY%=127 REPEATVDU127:UNTILPOS=X%
+610 =(Y%=127)
+620  
+630 DEFPROCTREE(X%,Y%):GCOL0,1:MOVEX%-4,Y%
+640 PLOT1,0,200:PLOT0,4,4:PLOT1,0,-204:PLOT0,4,0:PLOT1,0,200
+650 FORZ%=200TO80STEP-20:MOVEX%,Y%+Z%:PLOT1,120-Z%/2,Z%/4-60:MOVEX%,Y%+Z%:PLOT1,Z%/2-120,Z%/4-60:NEXT:ENDPROC
+660 ENDPROC
+670  
+680 DATA DOWN,ROPE,SWAMP,OPEN,NAME,SHED,DESERT,RAFT,NORTH,DIARY,ROAD,SHIP,UNDER,REEF,NOON,ISLAND
+690 DATA COMPASS,TORCH,KEYS,WATCH,CHART,CRYSTAL,MAPS,FOSSIL
+700 DATA TUNNEL,MINE,MUSEUM,TIDE,WATER,BOAT,HERMIT,BONES
+710 DATA WRECK,TRACK,ANCHOR

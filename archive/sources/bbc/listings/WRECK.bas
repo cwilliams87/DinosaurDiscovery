@@ -1,0 +1,52 @@
+10  REM WRECK
+40 MODE1:VDU23,1,0;0;0;0;:*FX13,6
+45 ONERRORCLS:IFERR=17THENPRINT'" Please wait.":CHAIN"SAVE" ELSEREPORT:PRINT" at line ";ERL:END
+50 VDU28,0,8,39,0:COLOUR129:COLOUR2:CLS:PRINTTAB(1,2)"Inside the wreck is"''" an old sea chest."
+60 IFK% PRINT'" It is locked.":PROCCHEST(0):ELSEPRINT'" It is open, and empty.":PROCCHEST(1)
+70 VDU28,0,31,39,9:COLOUR128:COLOUR3
+80 IFK%=0 PRINTTAB(5,5)"There is nothing useful here.":PROCSPACE
+90 COLOUR2:PRINT'''" The sea chest is made of strong wood."''" It has a rusty lock on it."'''':T$="Try to open the chest":L$="Leave the wreck"
+110 PRINT" Do you want to"''TAB(5)T$","''" or  ";L$"."'''" Which?  ";:PROCA
+120 REPEAT:REPEAT*FX202,32,7
+130 G%=INKEY(5):UNTILG%=76ORG%=84:IFG%=76 PRINTL$".";:ELSEPRINTT$".";
+140 UNTILNOTFNDELETE(12)
+150 IFG%=76 CLS:PROCSPACE
+160 IFT%=0 CLS:PRINTTAB(1,4)"You have no means of opening the chest."''"     You need some keys, or an axe.":PROCSPACE
+170 IFFNTOOLS=FALSE CLS:PRINTTAB(1,3)"That did not help to open the chest."''':T$="Try again to open the chest":GOTO110
+180 CLS:VDU28,0,8,39,0:COLOUR129:COLOUR2:CLS:VDU19,1,4,0,0,0:PRINTTAB(1,3)"The chest opens.":PROCCHEST(1):VDU28,0,31,39,9:COLOUR128
+190 IFX%=8 PRINT'''" The key fits the lock, and you"'ELSEPRINT'''" You force the lock open with"''" the axe, and";
+200 PRINT" open the chest."''''" Inside the chest is a sea chart."''" It shows Stegosaurus Straits."''
+210 PRINT'" Do you want to take the chart?"'''" Yes or No.  Which?  ";:PROCA
+220 REPEAT:REPEATG%=GET:UNTILG%=78ORG%=89:IFG%=78PRINT"No"ELSEPRINT"Yes"
+230 UNTILNOTFNDELETE(24)
+240 CLS:K%=0
+250 IFG%=89COLOUR2:PRINTTAB(8,4)"You take the sea chart.":T%=T%OR128
+260 IFG%=78 COLOUR3:PRINTTAB(6,4)"As you leave, the wind sweeps"''TAB(6)"through the wreck, and blows"''TAB(6)"the chart out of the door,"''TAB(6)"and out to sea.":COLOUR2
+270 PROCSPACE
+290  
+300 DEFFNTOOLS:CLS:PRINT''"You are carrying:"'
+320 Z%=1:RESTORE390:FORI=1TO14:READA$:IF(T%ANDZ%)PRINTTAB(9)A$
+330 Z%=2*Z%:NEXT:PRINT''"Which one of these do you want to use,"'"(or None of them)?"':PRINTTAB(6);:PROCA:
+340 REPEATX%=0:G=GET:IFG=78 A$="None":UNTIL1:GOTO370
+350 RESTORE:Z%=1:FORY%=1TO14:READA$:IFG=ASC(A$)AND(Z%ANDT%) Y%=16:X%=Z%
+360 Z%=2*Z%:NEXT:UNTILY%=17
+370 PRINTA$;" ";:IFFNDELETE(9) GOTO340
+380 =(X%=8ORX%=32)
+390 DATACompass,Torch,Rope,Keys,Watch,Axe,Bag,Sea chart,Yellow crystals in bag,Green crystals in bag,Violet crystals in bag,Egg (yellow),Egg (green),Egg (violet)
+410  
+420 DEFPROCSPACE:COLOUR2:PRINTTAB(10,13)"You leave the wreck."TAB(4,17)"Press the SPACE BAR to continue.":*FX21,0
+430 REPEATUNTILGET=32:CLS:PRINTTAB(12,7)"Please wait.":CHAIN"WANDER"
+450  
+460 DEFPROCA:COLOUR1:COLOUR131:VDU240,241:COLOUR2:COLOUR128:VDU32:ENDPROC
+470  
+480 DEFPROCCHEST(Z%):MOVE760,760
+490 GCOL0,3:PLOT1,360,0:PLOT1,80,40:PLOT1,0,120:PLOT1,-80,-40:PLOT1,-360,0:PLOT1,0,-120:PLOT0,360,0:PLOT1,0,120
+500 IFZ%=0PLOT1,0,40:PLOT1,80,40:PLOT1,0,-40:PLOT0,0,40:PLOT1,-360,0:PLOT1,-80,-40:PLOT1,0,-40:PLOT0,0,40:PLOT1,360,0
+510 IFZ%=1PLOT0,-360,0:PLOT1,80,40:PLOT1,360,0:PLOT1,-80,40:PLOT1,-360,0:PLOT1,80,-40:PLOT0,-80,40:PLOT1,16,32:PLOT1,360,0:PLOT1,-16,-32:PLOT0,16,32:PLOT1,80,-40:PLOT1,-16,-32
+520 MOVE940,880:PLOT0,-52,20*(1-Z%):PLOT0,0,-48-20*(1-Z%):PLOT81,104,48+20*(1-Z%):PLOT81,0,-48-20*(1-Z%)
+530 IFZ%=1MOVE940,960:PLOT0,-52,0:PLOT0,104,0:PLOT81,-104+8,16:PLOT81,104,0
+540 GCOL0,0:MOVE940,880:PLOT0,0,-12:PLOT1,0,-20:PLOT0,-4,0:PLOT1,0,20:PLOT0,-4,0:PLOT1,0,-4:PLOT0,12,0:PLOT1,0,4:ENDPROC
+560  
+570 DEFFNDELETE(X%)
+580 REPEATY%=GET:UNTILY%=13ORY%=127:IFY%=127 REPEATVDU127:UNTILPOS=X%
+600 =(Y%=127)

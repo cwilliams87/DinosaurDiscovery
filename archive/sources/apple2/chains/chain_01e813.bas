@@ -1,0 +1,9 @@
+7093 IF B = 255 OR B = 136 THEN 7000
+7094 IF B = 155 THEN 10
+7096 IF B <  > 141 THEN 7092
+7099 C$ = ""
+7100 VTAB 12: HTAB 9: PRINT A$
+7101 VTAB 14: PRINT "Now please enter the number of copies   you require (1-20).
+7102 VTAB 17: HTAB 1: PRINT "Copies -> ";C$;"  "
+7103 VTAB 17: HTAB 11 +  LEN (C$): GET A$: IF A$ =  CHR$ (27) THEN 7000
+7104 IF A$ =  CHR$ (13) THEN 7116

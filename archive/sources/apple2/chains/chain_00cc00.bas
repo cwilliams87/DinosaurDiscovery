@@ -1,0 +1,6 @@
+7105 IF (A$ =  CHR$ (127) OR A$ =  CHR$ (8)) AND  LEN (C$) = 1 THEN C$ = "": GOTO 7102
+7106 IF (A$ =  CHR$ (127) OR A$ =  CHR$ (8)) AND  LEN (C$) = 2 THEN C$ =  LEFT$ (C$,1): GOTO 7102
+7110 IF A$ < "0" OR A$ > "9" THEN 7103
+7114 IF  LEN (C$) < 2 THEN C$ = C$ + A$
+7115 GOTO 7102
+7116 C =  VAL (C$): VTAB 17: HTAB 11: PRINT C: IF C < 1 OR C > 20 THEN C$ = "": GOTO 7101

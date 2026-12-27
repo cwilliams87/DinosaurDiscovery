@@ -1,0 +1,10 @@
+7432 IF J > 0 OR C = 1 THEN 7490
+7440 PRINT  CHR$ (4);"PR#0"
+7450 VTAB 8: CALL  - 958
+7460 VTAB 17: PRINT "Is that printout OK? (";C - 1;" to go)."
+7462 VTAB 19: PRINT "Press ESC to stop or": PRINT "SPACE BAR to continue."
+7463 GET A$: IF A$ =  CHR$ (27) THEN 7495
+7464 IF A$ <  >  CHR$ (32) THEN 7463
+7490 J = J + 1: IF J < C THEN 7150
+7495 VTAB 21: PRINT Z$;"PR#0"
+7500 GOTO 10

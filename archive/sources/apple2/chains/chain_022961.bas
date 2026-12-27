@@ -1,0 +1,5 @@
+500 TEXT : HOME
+502 IF A$ = "STARTUP DISK" THEN  PRINT "You still have the STARTUP DISK in.": GOTO 800
+510 REM
+520 PRINT : PRINT
+800 VTAB 23: PRINT "Please press the SPACE BAR to try again.": GET T$: IF T$ <  > " " THEN 800

@@ -1,0 +1,10 @@
+3840 GOTO 3820
+3850 P = 4: PRINT "South";: GOTO 3900
+3860 P = 2: PRINT "East";: GOTO 3900
+3870 P = 7: PRINT "West";: GOTO 3900
+3880 P = 1: PRINT "Into the Shed";
+3900 GOSUB 2000: IF B = 136 THEN 3820
+3910 HOME : VTAB 22: PRINT "You are going ";
+3950 IF M = 5 THEN S = 0: PRINT "into the shed.": GOTO 200
+3952 IF M = 2 OR M = 5 THEN S = 0: IF M = 2 THEN  PRINT "south."
+3953 IF M = 4 THEN  PRINT "west."

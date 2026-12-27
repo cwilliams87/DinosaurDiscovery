@@ -1,0 +1,6 @@
+1080 A$ =  LEFT$ (A$,GN%) + "1" +  RIGHT$ (A$,100 - GN%)
+1082 VTAB 10: PRINT "Your game number is ";GN%;".": PRINT : PRINT "Please write it down for future use."
+1090 GOSUB 320: PRINT Z$;"WRITE R,R";GN%
+1130 PRINT K%: PRINT S%: PRINT S: PRINT P: PRINT X: PRINT Y: PRINT G
+1140 FOR J = 1 TO 14: PRINT U(J): PRINT P(J): NEXT : PRINT P(15): PRINT P(16)
+1160 GOSUB 330:EP = 0: GOSUB 500: GOTO 70

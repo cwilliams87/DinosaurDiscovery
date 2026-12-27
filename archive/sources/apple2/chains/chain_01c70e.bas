@@ -1,0 +1,6 @@
+4100 GOTO 4010
+4200 GN% =  VAL (T$): IF  MID$ (A$,GN% + 1,1) = "0" OR GN% = 0 THEN 4600
+4210 VTAB 23: HTAB 1: PRINT "Getting game record ";GN%;" now.": GOSUB 300
+4350 PRINT Z$;"READ R,R";GN%
+4360 INPUT K%,S%,S,P,X,Y,G: FOR J = 1 TO 14: INPUT U(J),P(J): NEXT : INPUT P(15),P(16)
+4400 A$ =  LEFT$ (A$,GN%) + "0" +  RIGHT$ (A$,100 - GN%): GOSUB 320: GOSUB 330:PF% = 0

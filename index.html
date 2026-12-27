@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fossil Dig</title>
+<style>
+body{background:#000;color:#fff;font:20px/24px "Courier New",monospace;margin:0;display:flex;justify-content:center}
+#s{width:40ch;padding:8px 0;white-space:pre}
+.y{color:#ff0}.c{color:#0ff}.g{color:#0f0}.r{color:#f33}.m{color:#f0f}
+button{font:inherit;background:#000;color:#0ff;border:1px solid #0ff;cursor:pointer;margin:0 2px 0 0;padding:0 4px}
+button:hover,button:focus{background:#0ff;color:#000}
+.cell{width:3ch;padding:0;text-align:center;color:#a60;border-color:#a60;margin:0}
+</style></head><body><div id="s"></div>
+<script>
+// name, period, diet, metres, fact
+const D=[
+["TYRANNOSAURUS","Cretaceous","meat",12,"Its bite was the strongest of any land animal."],
+["TRICERATOPS","Cretaceous","plants",9,"It had three horns and a bony neck frill."],
+["STEGOSAURUS","Jurassic","plants",9,"Plates on its back; spikes on its tail."],
+["DIPLODOCUS","Jurassic","plants",26,"One of the longest animals ever to walk the Earth."],
+["VELOCIRAPTOR","Cretaceous","meat",2,"Turkey-sized and feathered, with a sickle claw."],
+["ALLOSAURUS","Jurassic","meat",9,"The top hunter of the Jurassic."],
+["IGUANODON","Cretaceous","plants",10,"Its thumb spike was a weapon. First dinosaur teeth found, 1822."],
+["PLATEOSAURUS","Triassic","plants",8,"An early long-necked plant eater."],
+["COELOPHYSIS","Triassic","meat",3,"A fast, slim hunter that ran on two legs."],
+["ANKYLOSAURUS","Cretaceous","plants",7,"Armoured like a tank, with a clubbed tail."]];
+const W=10,H=5,DIGS=10,$=document.getElementById("s");
+let g;
+const rnd=a=>a[Math.random()*a.length|0];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const show=h=>{$.innerHTML=h};
+function title(){
+ show(`<span class=y>FOSSIL DIG</span>
+<span class=c>────────────────────────────────────────</span>
+
+You are a palaeontologist.
+
+Dig for fossil bones. Each bone you
+find gives a CLUE to the dinosaur.
+You have ${DIGS} digs. Then name the beast!
+Fewer clues needed = more points.
+
+`);
+ btn("START DIG",()=>round(0,0));
+}
+function btn(t,f){const b=document.createElement("button");b.textContent=t;b.onclick=f;$.appendChild(b);$.appendChild(document.createTextNode("\n"));return b}
+function round(n,score){
+ const d=rnd(D);
+ g={n,score,d,digs:DIGS,found:0,bones:new Set(shuf([...Array(W*H).keys()]).slice(0,5)),done:new Set()};
+ dig();
+}
+function clues(){
+ const d=g.d,c=[`Lived in the ${d[1]} period`,`Eats ${d[2]}`,`About ${d[3]} metres long`,`Name starts with "${d[0][0]}"`,`Name has ${d[0].length} letters`];
+ return c.slice(0,g.found).map(x=>"* "+x).join("\n")||"(no clues yet)";
+}
+function dig(){
+ show(`<span class=y>SITE ${g.n+1} of 5</span>      <span class=g>SCORE ${g.score}</span>
+<span class=c>Digs left: ${g.digs}   Bones: ${g.found}</span>
+`);
+ const grid=document.createElement("div");
+ for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+  const i=y*W+x,b=document.createElement("button");b.className="cell";
+  b.textContent=g.done.has(i)?(g.bones.has(i)?"☠":"."):"▒";
+  b.disabled=g.done.has(i)||g.digs<1;
+  b.onclick=()=>{g.done.add(i);g.digs--;if(g.bones.has(i))g.found++;dig()};
+  grid.appendChild(b)}
+  grid.appendChild(document.createElement("br"))}
+ $.appendChild(grid);
+ $.appendChild(document.createTextNode("\n"));
+ const c=document.createElement("span");c.className="m";c.textContent="CLUES:\n"+clues()+"\n\n";$.appendChild(c);
+ btn("I KNOW IT! (name the dinosaur)",guess);
+}
+function guess(){
+ const opts=shuf([g.d,...shuf(D.filter(x=>x!==g.d)).slice(0,3)]);
+ show(`<span class=y>WHICH DINOSAUR IS IT?</span>
+<span class=m>${clues()}</span>
+
+`);
+ opts.forEach(o=>btn(o[0],()=>{
+  const ok=o===g.d,pts=ok?Math.max(1,6-g.found):0;
+  show(`${ok?"<span class=g>CORRECT!</span>":"<span class=r>WRONG!</span> It was "+g.d[0]}
+<span class=c>${g.d[0]}</span>
+${g.d[1]} · ${g.d[2]} · ${g.d[3]}m
+${g.d[4]}
+
+<span class=g>+${pts} points</span>
+
+`);
+  const s=g.score+pts;
+  btn(g.n<4?"NEXT SITE":"FINISH",()=>g.n<4?round(g.n+1,s):end(s));
+ }));
+}
+function end(s){
+ show(`<span class=y>EXPEDITION OVER</span>
+
+Final score: <span class=g>${s}</span> / 30
+
+${s>=24?"Professor of Palaeontology!":s>=14?"Good field worker.":"Keep digging, trainee!"}
+
+`);
+ btn("PLAY AGAIN",title);
+}
+title();
+</script></body></html>

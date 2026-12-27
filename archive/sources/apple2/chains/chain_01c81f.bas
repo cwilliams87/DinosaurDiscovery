@@ -1,0 +1,7 @@
+4010 VTAB 23: HTAB 1: PRINT "Enter here ->";"   "; CHR$ (8); CHR$ (8);T$: VTAB 23: HTAB 15 +  LEN (T$): GET AA$: IF AA$ =  CHR$ (27) THEN 100
+4025 IF AA$ =  CHR$ (8) OR AA$ =  CHR$ (127) THEN 4060
+4030 IF AA$ =  CHR$ (13) AND T$ > "" THEN 4200
+4040 IF AA$ < "0" OR AA$ > "9" THEN 4010
+4050 IF  LEN (T$) < 2 THEN T$ = T$ + AA$
+4052 GOTO 4010
+4060 IF  LEN (T$) < 2 THEN T$ = ""

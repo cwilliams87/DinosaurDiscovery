@@ -1,0 +1,7 @@
+460 GET T$: IF T$ = "C" OR T$ = "c" THEN  PRINT Z$;"CATALOG": GET T$: GOTO 10
+470 IF T$ <  > " " THEN 460
+480 GOTO 10
+800 VTAB 23: PRINT "Please push the SPACE BAR to try again.": GET T$: IF T$ <  > " " THEN 800
+810 GOTO 2
+1000 IF DR = 2 THEN 1100
+1002 HOME : GOSUB 200

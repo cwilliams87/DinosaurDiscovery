@@ -1,0 +1,5 @@
+201 FOR J = 7 TO 23: VTAB J: HTAB 1: PRINT "|";: HTAB 40: PRINT "|";: NEXT : VTAB 23: HTAB 1: PRINT "|______________________________________|";: HTAB 1
+202 VTAB 3: HTAB 11: PRINT "DINOSAUR DISCOVERY"
+203 VTAB 5: HTAB 4: PRINT "Copyright Jacaranda Wiley Ltd 1985": VTAB 8
+204 RETURN
+400 ER =  PEEK (222): POKE 216,0: TEXT : HOME

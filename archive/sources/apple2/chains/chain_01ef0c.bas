@@ -1,0 +1,7 @@
+2249 FLASH
+2250 IF A = 195 OR A = 227 THEN  PRINT  CHR$ (8);"C";:AA$ =  LEFT$ (AA$,J) + "2" +  RIGHT$ (AA$,100 - J)
+2260 IF A = 238 OR A = 206 THEN  PRINT  CHR$ (8);"N";:AA$ =  LEFT$ (AA$,J) + "3" +  RIGHT$ (AA$,100 - J)
+2261 NORMAL
+2290 GOTO 2220
+2300 PRINT  CHR$ (8);"N";: IF  MID$ (AA$,J + 1,1) = "2" THEN  PRINT  CHR$ (8);"C";
+2310 J = J - 1: IF J = 0 THEN J = JJ
