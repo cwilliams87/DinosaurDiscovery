@@ -1,8 +1,8 @@
 import {ctx,COL,cls,box,t,tc,lines,sleep,beep,good,key,tree} from '../engine.js';
 import {space,pick,useItem,SCENES} from '../ui.js';
 import {G,has,see} from '../../../core/state.js';
-import {shuffle} from '../../../core/puzzles.js';
-import {CLIFFW} from '../../../data/words.js';
+import {makeCliffWords} from '../../../core/puzzles.js';
+import {cliffClimbed} from '../../../core/actions.js';
 // ---- CLIFF (rope + alphabetical order) ----
 SCENES.cliff=async function(){
   see('cliff');const top=G.P===11;
@@ -17,7 +17,7 @@ SCENES.cliff=async function(){
   cls('k');lines(0,1,'The climb is difficult - you may fall.\nWhat can you use to make it safer?','w');
   for(;;){const i=await useItem('','w',4);if(i===2)break;cls('k');lines(2,1,"That won't help to make the climb\nany safer.  You might still hurt\nyourself badly if you fell.\n\nDo you want to try again?",'w');t(8,8,'Yes or No.','w');t(2,10,'Which?','w');if(await pick(10,10,{Y:'Yes',N:'No'},'w')==='N')return;cls('k');lines(0,1,'The climb is difficult - you may fall.\nWhat can you use to make it safer?','w')}
   cls('k');lines(2,3,top?'You tie the rope round a tree at\nthe top of the cliff.\n\nTo climb down, you must arrange some\nwords in alphabetical order.':'You manage to throw the rope round\na tree at the top of the cliff.\n\nTo climb up, you must arrange some\nwords in alphabetical order.','w');await space(24);
-  const ws=shuffle(CLIFFW.slice()).slice(0,4),sorted=ws.slice().sort(),B=['First','Second','Third','Fourth'];
+  const{words:ws,sorted}=makeCliffWords(),B=['First','Second','Third','Fourth'];
   for(let n=0;n<4;n++){
     cls('k');tc(3,'Put these words into','y');tc(5,'alphabetical order.','y');t(4,9,ws.join(', ')+'.','w');
     t(2,14,` ${B[n]} word:  `,'y');
@@ -25,5 +25,5 @@ SCENES.cliff=async function(){
     good();step++;draw();await sleep(300);if(n<3)await space(24,'Correct - press the SPACE BAR.');
   }
   cls('k');tc(8,'You make it safely '+(top?'down':'up')+' the cliff.','y');await space(24);
-  G.P=31-G.P;
+  cliffClimbed();
 };

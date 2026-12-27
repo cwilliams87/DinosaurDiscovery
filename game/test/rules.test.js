@@ -59,4 +59,15 @@ for(let n=0;n<50;n++){const f=makeForestCode();a.ok(f.X!==0&&f.X>=-2&&f.X<=2&&f.
 newGame(1);G.T=0;a.strictEqual(hermitStatus(),'nogoods');G.T=4+32;a.strictEqual(hermitStatus(),'offer');
 a.strictEqual(hermitTrade('N'),false);a.strictEqual(G.J,1);a.strictEqual(hermitTrade('A'),true);a.strictEqual(G.T,4+8);a.strictEqual(G.J,0);a.strictEqual(hermitStatus(),'gone');
 G.P=3;forestCleared();a.strictEqual(G.P,9);a.deepStrictEqual(G.reg,[3,4,5]);forestCleared();a.strictEqual(G.P,3);
+// snakes / cliff / quicksand puzzles (shared by both views)
+import {makeAnagram,makeCliffWords,createHangman} from '../src/core/puzzles.js';
+import {snakesPassed,cliffClimbed} from '../src/core/actions.js';
+import {ANA} from '../src/data/words.js';
+for(let n=0;n<3;n++)for(let i=0;i<40;i++){const q=makeAnagram(n);a.ok(ANA[n].includes(q.word));a.notStrictEqual(q.scrambled,q.word);a.strictEqual([...q.scrambled].sort().join(''),[...q.word].sort().join(''))}
+const cw=makeCliffWords();a.strictEqual(cw.words.length,4);a.strictEqual(new Set(cw.words).size,4);a.deepStrictEqual(cw.sorted,cw.words.slice().sort());
+{const h=createHangman(),miss=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!h.word.includes(c));
+ a.strictEqual(h.guess(miss[0]),'miss');a.strictEqual(h.lives,11);a.strictEqual(h.guess(miss[0]),'repeat');a.strictEqual(h.lives,11);   // repeats are free
+ for(const c of h.word)h.guess(c);a.ok(h.won());a.ok(!h.lost());
+ const h2=createHangman(),m2=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!h2.word.includes(c));for(let i=0;i<12;i++)h2.guess(m2[i]);a.ok(h2.lost())}
+newGame(1);G.P=11;snakesPassed();a.strictEqual(G.P,9);a.ok(G.vis.includes('snakes'));G.P=11;cliffClimbed();a.strictEqual(G.P,20);
 console.log('actions/loop ok');process.exit(0);

@@ -1,4 +1,4 @@
-import {WORDS} from '../data/words.js';
+import {WORDS,ANA,CLIFFW,QWORDS} from '../data/words.js';
 import {BIT} from '../data/items.js';
 import {mulberry,seq} from './rules.js';
 // Pure puzzle generators: no drawing, no input. Both views build their scenes from these.
@@ -69,3 +69,15 @@ export function makeForestCode(rnd=Math.random){
   return{X,word,enc:[...word].map(c=>shift(c,-X)).join(''),
     table:[0,1,2,3,4].map(i=>[String.fromCharCode(65+i),shift(String.fromCharCode(65+i),X)])}; // "A stands for <shift>"
 }
+// Snakes: question n (0..2) uses word list ANA[n]; the scramble never equals the word.
+export function makeAnagram(n){
+  const word=pickRand(ANA[n]);let scrambled;do{scrambled=shuffle([...word]).join('')}while(scrambled===word);
+  return{word,scrambled}}
+// Cliff: four words shown in random order; the player types them in alphabetical order.
+export function makeCliffWords(){const words=shuffle(CLIFFW.slice()).slice(0,4);return{words,sorted:words.slice().sort()}}
+// Quicksand hangman: 12 lives. guess() returns 'repeat' (no penalty), 'hit' or 'miss'.
+export function createHangman(){
+  const word=pickRand(QWORDS),h={word,lives:12,tried:new Set(),got:new Set(),
+    guess(k){if(h.tried.has(k))return'repeat';h.tried.add(k);if(word.includes(k)){h.got.add(k);return'hit'}h.lives--;return'miss'},
+    won:()=>[...word].every(c=>h.got.has(c)),lost:()=>h.lives<=0};
+  return h}

@@ -1,4 +1,4 @@
-import {G,reveal} from './state.js';
+import {G,reveal,see} from './state.js';
 import {dropIfOverloaded} from './rules.js';
 import {ITEMS,BIT} from '../data/items.js';
 // Take shed item i (index into ITEMS). Returns the bit-mask of tools dropped because the 6th tool empties your hands, or 0.
@@ -22,3 +22,6 @@ export function hermitTrade(choice){
 }
 // Walking through the forest swaps the two ends of the track (nodes 3 and 9) and reveals the map beyond.
 export function forestCleared(){G.P=12-G.P;reveal(3,4,5)}
+// Snakes passed: swap the two ends of the track (nodes 11/9... 20-P). Cliff climbed: 31-P.
+export function snakesPassed(){see('snakes');G.P=20-G.P}
+export function cliffClimbed(){G.P=31-G.P}

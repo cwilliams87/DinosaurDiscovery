@@ -47,3 +47,12 @@ export function campfire(g,x,y){
   const b=proj(x,y);g.fillStyle(0x000000,.25);g.fillEllipse(b.x,b.y+2,50,20);
   g.lineStyle(6,0x5a3a1c);g.lineBetween(b.x-16,b.y,b.x+14,b.y-8);g.lineBetween(b.x+16,b.y,b.x-14,b.y-8);
   g.fillStyle(0xff8c1a);g.fillEllipse(b.x,b.y-18,22,34);g.fillStyle(0xffe066);g.fillEllipse(b.x,b.y-14,11,20)}
+// A coiled snake drawn around screen (0,0): body of overlapping discs along a sine wave, head on the right.
+export function snake(g,col=0x6aa84f){
+  g.fillStyle(0x000000,.25);g.fillEllipse(0,4,150,24);
+  for(let i=0;i<=22;i++){const x=-62+i*5.6,y=-10-Math.sin(i*.75)*13-i*.35,r=8.5-(i<4?3-i*.75:0);
+    g.fillStyle(i%4<2?col:0xd9c24a);g.fillCircle(x,y,r)}
+  const hx=64,hy=-18-22*.35;g.fillStyle(col);g.fillEllipse(hx+4,hy-2,22,16);
+  g.fillStyle(0xffffff);g.fillCircle(hx+5,hy-6,3);g.fillStyle(0x000000);g.fillCircle(hx+6,hy-6,1.5);
+  g.lineStyle(2,0xd02222);g.lineBetween(hx+14,hy-1,hx+24,hy-1);g.lineBetween(hx+24,hy-1,hx+28,hy-4);g.lineBetween(hx+24,hy-1,hx+28,hy+2)}
+export const sandTile=0xe0c27a;
