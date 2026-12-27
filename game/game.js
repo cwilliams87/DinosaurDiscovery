@@ -49,8 +49,8 @@ function saveGame(){const s=slots();if(!G.Q||!s[G.Q]){let n=1;while(s[n])n++;if(
 async function saveScreen(){cls('k');tc(8,'Saving your game now.',FG);const n=saveGame();tc(11,`The game number is ${n}.`,'y');tc(14,'WRITE THIS NUMBER DOWN!','r');tc(18,'Press the SPACE BAR to leave the game.');NOSAVE=true;while(await key()!=='SPACE');NOSAVE=false}
 
 // ---- shared UI: choose one of the carried items to use ----
-async function useItem(prompt,fg='w'){
-  const r=2;t(2,r,"You are carrying:",fg);let y=r+2;const have=[];
+async function useItem(prompt,fg='w',r=2){
+  t(2,r,"You are carrying:",fg);let y=r+2;const have=[];
   ITEMS.forEach((n,i)=>{if(has(BIT(i))){t(9,y++,n,fg);have.push(i)}});
   if(!have.length)return -1;
   y++;t(2,y++,'Which one of these do you want',fg);t(2,y++,'to use, (or None of them)?',fg);
@@ -59,7 +59,7 @@ async function useItem(prompt,fg='w'){
   if(k==='N')return -1;return have.find(i=>ITEMS[i][0].toUpperCase()===k);
 }
 // Generic "can't proceed" helper: ask for the tool, return true if the chosen item index is in `ok`.
-async function needTool(intro,ok){cls('k');if(intro)lines(2,1,intro,'g');const i=await useItem();return ok.includes(i)}
+async function needTool(intro,ok){cls('k');if(intro)lines(2,1,intro,'g');const i=await useItem('','w',4);return ok.includes(i)}
 
 // ====================== title, start, map ======================
 function dino(x,y,s,c){ctx.fillStyle=COL[c];ctx.beginPath();const P=[[0,0],[28,-8],[44,-12],[56,-8],[64,-20],[70,-14],[66,-6],[60,0],[72,8],[88,10],[104,6],[110,10],[100,16],[84,16],[72,20],[70,30],[64,30],[62,20],[40,20],[38,30],[32,30],[30,20],[12,12]];P.forEach(([a,b],i)=>{i?ctx.lineTo(x+a*s,y+b*s):ctx.moveTo(x+a*s,y+b*s)});ctx.closePath();ctx.fill()}
@@ -69,8 +69,8 @@ async function title(){
   for(let i=0;i<4;i++)dino(20+i*160,118,1.2,'m');tree(320,190);
   tc(26,'\u00A9 Jacaranda Wiley Ltd 1985','y','r');tc(28,'Press the SPACE BAR to continue.','k','r');
   while(await key()!=='SPACE');
-  cls('k');tc(3,'Authors:','y');['R. B. Cosgrove','E. A. Hartley','J. M. Pitot','P. Pryce-Davies','R. Thrupp'].forEach((n,i)=>t(16,3+i*2,n,'w'));
-  tc(15,'Software design and','y');tc(17,'BBC programming by','y');tc(19,'D. L. Smith','w');tc(24,'(Browser rebuild of the 1985 original)','c');await space(28);
+  cls('k');tc(3,'Authors:','y');['R. B. Cosgrove','E. A. Hartley','J. M. Pitot','P. Pryce-Davies','R. Thrupp'].forEach((n,i)=>t(13,5+i*2,n,'w'));
+  tc(16,'Software design and','y');tc(18,'BBC programming by','y');tc(20,'D. L. Smith','w');tc(24,'(Browser rebuild of the 1985 original)','c');await space(28);
   cls('k');lines(4,3,'During this game, you will often\nbe asked to press the SPACE BAR.\nSometimes you will need to use\nthe ARROW KEYS.  Find them, and\npress one of them now.','c');
   for(;;){const k=await key();if(['UP','DOWN','LEFT','RIGHT'].includes(k))break}
   for(;;){cls('k');tc(5,'Have you read the','c');tc(7,"explorer's journal?",'c');tc(10,'Yes, or No.  Which?','y');
@@ -190,7 +190,8 @@ SCENES.shed=async function(){
     G.T|=BIT(i);G.S&=~BIT(i);
     const r=dropIfOverloaded(G.T,G.S);
     if(r.dropped){G.T=r.T;G.S=r.S;cls('k');tc(8,'You are carrying so much','y');tc(10,'that you have dropped','y');
-      const names=ITEMS.slice(0,7).filter((n,j)=>r.dropped&BIT(j)).map(n=>n.toLowerCase());tc(12,'the '+names.join(', ')+'.','w');await space(20)}
+      const names=ITEMS.slice(0,7).filter((n,j)=>r.dropped&BIT(j)).map(n=>n.toLowerCase()),txt='the '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'.';
+      lines(2,12,txt.replace(/(.{1,34})(\s|$)/g,'$1\n').trim(),'w');await space(20)}
   }
 };
 
@@ -229,8 +230,8 @@ SCENES.forest=async function(){
   lines(2,10,'The path is blocked by vines and\ncreepers, growing between the trees.\n\nDo you want to try to get through\nthe forest?','w');t(8,16,'Yes or No.','w');t(2,18,'Which?','w');
   if(await pick(10,18,{Y:'Yes',N:'No'},'w')==='N')return;
   if(!has(32)){cls('k');lines(2,4,'You do not have anything that you can\nuse to cut through the creepers.\nYou will have to turn back.','w');await space(24);return}
-  cls('k');const ok=await needTool('What will you use to cut your way\nthrough the forest?',[5]);
-  if(!ok){cls('k');lines(2,4,"That won't help you to cut\nthrough the vines and creepers.\n\nYou will have to try again.",'w');await space(24);return}
+  for(;;){cls('k');if(await needTool('What will you use to cut your way\nthrough the forest?',[5]))break;
+    cls('k');lines(2,2,"That won't help you to cut\nthrough the vines and creepers.\n\nDo you want to try again?",'w');t(8,8,'Yes or No.','w');t(2,10,'Which?','w');if(await pick(10,10,{Y:'Yes',N:'No'},'w')==='N')return}
   cls('k');lines(2,2,'With the axe, you can cut through most\nof the creepers.  But some of the\ncreepers are magic.\n\nTo get past the magic creepers, you\nneed to use a magic word.  The magic\nword is given in code, and you\nmust work out what the word is.','w');await space(24);
   let X=Math.floor(Math.random()*4)-1;if(X===0)X=-2;
   const word=pickRand(WORDS.filter(w=>w.length<=9)),enc=[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65-X)%26+26)%26)).join('');
@@ -273,7 +274,7 @@ SCENES.cliff=async function(){
   if(await pick(10,21,{Y:'Yes',N:'No'})==='N')return;
   if(!has(4)){cls('k');lines(2,4,'The cliff is much too dangerous to\nclimb without a rope.\n\nYou will have to turn back.','w');await space(24);return}
   cls('k');lines(0,1,'The climb is difficult - you may fall.\nWhat can you use to make it safer?','w');
-  const i=await useItem();if(i!==2){cls('k');lines(2,4,"That won't help to make the climb\nany safer.  You might still hurt\nyourself badly if you fell.",'w');await space(24);return}
+  for(;;){const i=await useItem('','w',4);if(i===2)break;cls('k');lines(2,1,"That won't help to make the climb\nany safer.  You might still hurt\nyourself badly if you fell.\n\nDo you want to try again?",'w');t(8,8,'Yes or No.','w');t(2,10,'Which?','w');if(await pick(10,10,{Y:'Yes',N:'No'},'w')==='N')return;cls('k');lines(0,1,'The climb is difficult - you may fall.\nWhat can you use to make it safer?','w')}
   cls('k');lines(2,3,top?'You tie the rope round a tree at\nthe top of the cliff.\n\nTo climb down, you must arrange some\nwords in alphabetical order.':'You manage to throw the rope round\na tree at the top of the cliff.\n\nTo climb up, you must arrange some\nwords in alphabetical order.','w');await space(24);
   const ws=shuffle(CLIFFW.slice()).slice(0,4),sorted=ws.slice().sort(),B=['First','Second','Third','Fourth'];
   for(let n=0;n<4;n++){
