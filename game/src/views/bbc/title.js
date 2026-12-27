@@ -1,0 +1,29 @@
+import {FG,cls,t,tc,lines,key,dino,tree} from './engine.js';
+import {space,pick} from './ui.js';
+import {newGame,loadGame,slots} from '../../core/state.js';
+export async function title(){
+  cls('r','y');tc(1,'D I N O S A U R',FG,'r');tc(3,'D I S C O V E R Y',FG,'r');
+  for(let i=0;i<4;i++)dino(20+i*160,118,1.2,'m');tree(320,190);
+  tc(26,'\u00A9 Jacaranda Wiley Ltd 1985','y','r');tc(28,'Press the SPACE BAR to continue.','k','r');
+  while(await key()!=='SPACE');
+  cls('k');tc(3,'Authors:','y');['R. B. Cosgrove','E. A. Hartley','J. M. Pitot','P. Pryce-Davies','R. Thrupp'].forEach((n,i)=>t(13,5+i*2,n,'w'));
+  tc(16,'Software design and','y');tc(18,'BBC programming by','y');tc(20,'D. L. Smith','w');tc(24,'(Browser rebuild of the 1985 original)','c');await space(28);
+  cls('k');lines(4,3,'During this game, you will often\nbe asked to press the SPACE BAR.\nSometimes you will need to use\nthe ARROW KEYS.  Find them, and\npress one of them now.','c');
+  for(;;){const k=await key();if(['UP','DOWN','LEFT','RIGHT'].includes(k))break}
+  for(;;){cls('k');tc(5,'Have you read the','c');tc(7,"explorer's journal?",'c');tc(10,'Yes, or No.  Which?','y');
+    const k=await pick(24,10,{Y:'Yes',N:'No'});
+    if(k==='Y')break;cls('k');tc(10,"You MUST read the explorer's",'r');tc(12,'journal before you start.','r');tc(15,'(See archive/ for the story.)','y');await space(28)}
+  cls('k');tc(3,'What are you doing?','y');tc(6,'Starting a new game, or','c');tc(8,'Continuing a saved game.','c');tc(11,"(If you aren't sure, type S.)",'y');tc(14,'Which?','y');
+  const k=await pick(10,14,{S:'Starting a new game.',C:'Continuing.'});
+  if(k==='S'){newGame();return}
+  await loadScreen();
+}
+export async function loadScreen(){
+  const s=slots(),ids=Object.keys(s).map(Number).sort((a,b)=>a-b);cls('k');
+  if(!ids.length){tc(8,'There are no saved games','y');tc(10,'on this computer!','y');tc(14,'You will have to start a new game.','c');await space(28);newGame();return}
+  tc(2,'Here is a list of game-numbers:','y');ids.forEach((n,i)=>t(3+4*(i%8),4+Math.floor(i/8),String(n).padStart(2),'w'));
+  tc(15,'Type in your game-number.','y');
+  for(;;){let a='';t(10,17,' '.repeat(20));for(;;){const k=await key();if(/^[0-9]$/.test(k)&&a.length<2)a+=k;else if(k==='BACK')a=a.slice(0,-1);else if(k==='ENTER'&&a)break;t(10,17,a.padEnd(20),'w')}
+    if(loadGame(+a))return;
+    tc(20,'There is no game with that number!','r');}
+}

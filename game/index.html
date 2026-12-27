@@ -2,16 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dinosaur Discovery</title>
+<link rel="icon" href="data:,">
 <style>
 html,body{margin:0;height:100%;background:#111;color:#999;font:13px monospace}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center}
-canvas{width:min(96vw,calc(96vh*1.25));image-rendering:pixelated;border:2px solid #333;background:#000;outline:none}
+#game{width:min(96vw,calc(96vh*1.25));aspect-ratio:5/4}
 p{margin:.5em;text-align:center;max-width:640px}
 </style></head><body>
-<canvas id="c" width="640" height="512" tabindex="0"></canvas>
+<div id="game"></div>
 <p>Keyboard game. Arrow keys move, type the first letter of an answer then press RETURN (BACKSPACE undoes), SPACE continues, ESC saves.
 A faithful browser rebuild of the 1985 BBC Micro game; see <code>archive/</code> for the research.</p>
-<script src="map1.js"></script>
-<script src="rules.js"></script>
-<script src="game.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body></html>
