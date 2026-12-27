@@ -14,8 +14,12 @@ Run: `npm install`, then `npm run dev` (or `npm run build` and serve `dist/`). T
 src/data/    game content shared by every view: items, word lists, map graph (MOVES/REVEAL), sea grid, hermit/museum/lab text
 src/core/    rules.js (tides, items, lab), puzzles.js (pure generators), state.js (G, saves), loop.js (view-independent game flow)
 src/views/bbc/   the classic look: 640x512 canvas, 40x32 text cells, MODE 1 palette; one file per scene in scenes/
+src/views/iso/   the modern look: 1280x720 isometric 2D scenes (procedural placeholder art); shed, word search, junction map so far
+src/views/display.js   which renderer is on screen (resizes the canvas, fades between them)
 src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the active view
 ```
+**Switching:** the Classic/Modern button (top right) or F2. On a map prompt it switches at once; anywhere else it waits for the next scene, because puzzle state lives inside each scene. Scenes the modern view doesn't have yet are shown in the classic look and the button says so.
+
 A **view** is `{id, scenes:{name:async()=>...}, title, askDirection, interlude, saveScreen}`. `core/loop.js` reads the active view
 before every scene, so a second (isometric) view can be switched in at scene boundaries without touching data or rules.
 Debug: `#scene=mine&T=127&seed=3&P=11&reg=all` runs one scene; `&keys=A,B` pre-queues keys.

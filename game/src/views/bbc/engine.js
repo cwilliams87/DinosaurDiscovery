@@ -13,7 +13,7 @@ export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export let beepCtx;export function beep(f=220,ms=80){try{beepCtx=beepCtx||new AudioContext();const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=f;o.type='square';g.gain.value=.04;o.connect(g);g.connect(beepCtx.destination);o.start();o.stop(beepCtx.currentTime+ms/1000)}catch(e){}}
 export const good=()=>{beep(660,90);setTimeout(()=>beep(880,120),100)};
 // ---- keyboard ----
-export const held=new Set();let waiter=null;
+export const held=new Set();let waiter=null,waiterRej=null;
 export const KN={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',' ':'SPACE',Enter:'ENTER',Backspace:'BACK',Delete:'BACK',Escape:'ESC'};
 addEventListener('keydown',e=>{
   let k=KN[e.key]||(e.key.length===1?e.key.toUpperCase():null);if(!k)return;
@@ -22,7 +22,10 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=KN[e.key]||(e.key.length===1?e.key.toUpperCase():null);held.delete(k)});
 addEventListener('blur',()=>held.clear());
 export const QUEUE=[];
-export function key(){if(QUEUE.length){const k=QUEUE.shift();return k==='ESC'?Promise.reject(ESC):Promise.resolve(k)}held.clear();return new Promise((res,rej)=>{waiter=k=>k==='ESC'&&!NOSAVE?rej(ESC):res(k)})}
+export function key(){if(QUEUE.length){const k=QUEUE.shift();return k==='ESC'?Promise.reject(ESC):Promise.resolve(k)}held.clear();return new Promise((res,rej)=>{waiterRej=rej;waiter=k=>k==='ESC'&&!NOSAVE?rej(ESC):res(k)})}
+// Drop a pending key() without resolving it (cancelKey), or reject it (abortKey).
+export const cancelKey=()=>{waiter=null;waiterRej=null};
+export function abortKey(reason){const r=waiterRej;cancelKey();if(r)r(reason)}
 export let NOSAVE=false;export const setNoSave=v=>{NOSAVE=v};
 export function dino(x,y,s,c){ctx.fillStyle=COL[c];ctx.beginPath();const P=[[0,0],[28,-8],[44,-12],[56,-8],[64,-20],[70,-14],[66,-6],[60,0],[72,8],[88,10],[104,6],[110,10],[100,16],[84,16],[72,20],[70,30],[64,30],[62,20],[40,20],[38,30],[32,30],[30,20],[12,12]];P.forEach(([a,b],i)=>{i?ctx.lineTo(x+a*s,y+b*s):ctx.moveTo(x+a*s,y+b*s)});ctx.closePath();ctx.fill()}
 export function tree(cx,top){ctx.fillStyle=COL.m;for(let r=0;r<6;r++)for(let c=-r;c<=r;c+=2){const x=cx+c*14,y=top+r*18;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y+9);ctx.lineTo(x,y+18);ctx.lineTo(x-14,y+9);ctx.fill()}ctx.fillStyle=COL.k;ctx.fillRect(cx-3,top+90,6,70)}

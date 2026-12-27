@@ -1,5 +1,7 @@
 import {params} from './rules.js';
 export const ESC={esc:1};
+// Thrown out of a pending prompt when the player switches view while it is waiting.
+export const CANCEL={cancel:1};
 // G (saved game) and PAR (per-seed puzzle parameters) are stable objects mutated in place, so every module shares them.
 export const G={},PAR={};
 const reset=(o,n)=>{for(const k in o)delete o[k];Object.assign(o,n)};

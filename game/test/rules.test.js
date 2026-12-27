@@ -23,3 +23,31 @@ const m=makeMine(777,3);a.strictEqual(Object.keys(m.M).length,6);a.deepStrictEqu
 const t=makeTunnel();a.ok(t.col.length>10&&t.rng(500).length===2);
 const d=desertLayout(5);a.ok(!d.block(d.tx,d.ty)&&d.block(0,0));
 console.log('rules ok');
+
+// ---- shed actions, word-search model, view switching (no browser) ----
+import {newGame,G,CANCEL} from '../src/core/state.js';
+import {takeFromShed,dropText} from '../src/core/actions.js';
+import {createWordSearch} from '../src/core/puzzles.js';
+import {runGame,interrupt} from '../src/core/loop.js';
+newGame(1);
+for(const i of[0,1,2,4,5])a.strictEqual(takeFromShed(i),0);          // five tools are fine
+a.strictEqual(G.T,1+2+4+16+32);
+const dropped=takeFromShed(6);a.strictEqual(dropped,1+2+4+16+32+64);a.strictEqual(G.T,0);a.strictEqual(G.S,119); // 6th tool drops everything
+a.strictEqual(dropText(1+2+32),'the compass, torch and axe.');a.strictEqual(dropText(64),'the bag.');
+const w0=createWordSearch();
+a.strictEqual(w0.move('UP'),false);a.strictEqual(w0.move('RIGHT'),true);a.strictEqual(w0.c,1);   // DINOSAUR runs along row 0
+a.strictEqual(w0.move('DOWN'),w0.solid.has(8+1));
+const fresh=createWordSearch();               // flood the whole puzzle by walking solid cells
+const walk=(w)=>{for(const d of['UP','DOWN','LEFT','RIGHT']){const[dr,dc]={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]}[d],r=w.r+dr,c=w.c+dc;
+  if(r<0||c<0||r>7||c>7||!w.solid.has(r*8+c)||w.seen.has(r*8+c))continue;const ok=w.move(d);a.ok(ok);walk(w);const back={UP:'DOWN',DOWN:'UP',LEFT:'RIGHT',RIGHT:'LEFT'}[d];w.move(back)}};
+walk(fresh);a.ok(fresh.done());
+// switching view while a map prompt waits: the old view is cancelled and the new one is asked next
+{const log=[];let release;
+ const mk=id=>({id,scenes:{},title:async()=>{},interlude:async()=>{},saveScreen:async()=>{},
+   askDirection:()=>new Promise((res,rej)=>{log.push(id);if(id==='b')return;release=rej}),cancel:()=>release(CANCEL)});
+ const A=mk('a'),B=mk('b');let cur=A;newGame(1);G.P=3;
+ const done=runGame(()=>cur,{skipTitle:true});await new Promise(r=>setTimeout(r,10));
+ cur=B;interrupt();await new Promise(r=>setTimeout(r,10));
+ a.deepStrictEqual(log,['a','b']);a.strictEqual(G.P,3);   // a was cancelled, b is now waiting, nothing moved
+ void done}
+console.log('actions/loop ok');process.exit(0);

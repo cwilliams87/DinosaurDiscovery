@@ -51,3 +51,13 @@ export function desertLayout(R){
   const tr=seq(R+200,8);let tx,ty,n=0;do{tx=24+Math.floor(tr[n%8]*12);ty=2+Math.floor(tr[(n+1)%8]*20);n+=2;if(n>7)n=0,tr[0]=Math.random(),tr[1]=Math.random()}while(ty>tx-10||tx+ty>55);
   const block=(x,y)=>x<1||x>38||y<1||y>22||(x>=12&&x<=13&&(y<=8||y>=14))||(x>=20&&x<=22&&y>=5&&y<=7)||(x>=28&&x<=30&&y>=14&&y<=16&&!(x===tx&&y===ty));
   return{tx,ty,block}}
+const WS_DIR={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]};
+// The shed word search as state: the cursor may only step onto cells that belong to a word; every cell it visits is "seen".
+export function createWordSearch(){
+  const{g,words,solid}=makeWordSearch(),seen=new Set([0]);
+  const ws={g,words,solid,seen,r:0,c:0,order:shuffle(words.map(w=>w.w)),
+    move(dir){const d=WS_DIR[dir];if(!d)return false;const nr=ws.r+d[0],nc=ws.c+d[1];
+      if(nr<0||nc<0||nr>7||nc>7||!solid.has(nr*8+nc))return false;ws.r=nr;ws.c=nc;seen.add(nr*8+nc);return true},
+    wordDone:w=>words.find(x=>x.w===w).cells.every(([a,b])=>seen.has(a*8+b)),
+    done:()=>words.every(w=>w.cells.every(([a,b])=>seen.has(a*8+b)))};
+  return ws}
