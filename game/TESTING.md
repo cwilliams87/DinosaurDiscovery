@@ -20,7 +20,7 @@ colour/temperature, and the Atlas revealing the whole map permanently (`A%=-1`);
 (cursor only moves over word letters).
 
 ## Known differences still open
-- Leaving the island returns you straight to the wreck; the original chains to `SEA2` and you cross back (return crossing not ported).
+- Leaving the island returns you straight to the wreck. This is deliberate: the original chains to `SEA2` (tide going out, hidden rocks, no mainland landing), a one-way trip that ends in a wreck. Documented in README.
 - Swamp: random maze with random entrance rows; original is one fixed maze entered at row 1. Mine and tunnel are also generated.
 - Forest word list is the shared list, not FOREST.bas's own list; the original shows "You leave the forest" after a refusal.
 - Hermit: no "You walk back to the junction" screen.

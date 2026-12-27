@@ -24,7 +24,7 @@ lab lock, incubator, and all five outcomes · original word lists and wording.
 - **Swamp, mine and tunnel layouts are generated** (random maze / passage), not the original bitmaps; the desert is a simplified map
   with the original rules (compass, 1–9 km legs, impassable mountains, 3 tracks, tombstone visible within ~3 km). Positions of mine items are random per game.
 - **Overland map** is the original MAP1 picture (decoded from the disc), revealed region by region as in WANDER.
-- **Returning from the island** takes you straight back to the beach (the original made you cross again with a falling tide).
+- **Returning from the island** (deliberate): "Return to the boat" puts you back at the wreck so you can fetch a missing egg, crystals or code. In the original it chains to `SEA2` with the tide going out, hidden rocks and no way to land on the mainland, so it is effectively a one-way trip that ends in a wreck. Kept friendlier on purpose.
 - No sound-level menu; simple beeps only. Graphics are redrawn, not the original pictures.
 - Verified by unit tests, headless-browser screenshots of every scene and one scripted lab win; the real-time scenes (tunnel, sea steering) were
   rendered but not played by hand.
