@@ -3,6 +3,7 @@ import {key,cancelKey} from '../bbc/engine.js';
 import {CANCEL,G} from '../../core/state.js';
 import {ITEMS,BIT} from '../../data/items.js';
 import {drawIcon} from './art.js';
+import {beep} from '../bbc/engine.js';
 
 export const W=1280,H=720,FONT='"Segoe UI",Roboto,Arial,sans-serif';
 export const iso={scene:null,objs:[],anyClick:false};
@@ -46,14 +47,53 @@ export function inventory(x0,y0,{cols=7,size=58,label=true}={}){
     g.lineStyle(2,has?0xd9b95a:0x4a5a48,1);g.strokeRoundedRect(p.x-size/2+3,p.y-size/2+3,size-6,size-6,10);
     if(has)drawIcon(g,i,p.x,p.y,1.25)}
 }
+// Objects created after scope() are destroyed by the returned function (for modal panels).
+export const scope=()=>{const m=iso.objs.length;return()=>iso.objs.splice(m).forEach(o=>o.destroy())};
+export const reflow=s=>s.replace(/(?<!\n)\n(?!\n)/g,' ');      // drop the classic view's 40-column line breaks, keep paragraphs
+export const MONO='"Cascadia Mono",Consolas,"Courier New",monospace';
+// Wait for SPACE / ENTER / any click.
+export async function dismiss(){
+  iso.anyClick=true;
+  try{for(;;){const ev=await next();if(ev.k==='SPACE'||ev.k==='ENTER'||ev.click)return}}finally{iso.anyClick=false}
+}
 // A centred message; resolves on SPACE / ENTER / click.
 export async function say(text,{title='',wait='Press SPACE or click to continue'}={}){
-  const D=9000;const v=gfx(D);v.fillStyle(0,.55);v.fillRect(0,0,W,H);
+  const close=scope(),D=9000;const v=gfx(D);v.fillStyle(0,.55);v.fillRect(0,0,W,H);
   const p=gfx(D+1);panel(p,W/2-390,H/2-180,780,360);
   if(title)txt(W/2,H/2-150,title,{fontSize:'28px',color:'#f3d77a',depth:D+2}).setOrigin(.5,0);
   txt(W/2,H/2-(title?90:130),text,{fontSize:'24px',wordWrap:{width:700},align:'center',lineSpacing:6,depth:D+2}).setOrigin(.5,0);
   txt(W/2,H/2+135,wait,{fontSize:'17px',color:'#9fb08e',depth:D+2}).setOrigin(.5,0);
-  iso.anyClick=true;
-  try{for(;;){const ev=await next();if(ev.k==='SPACE'||ev.k==='ENTER'||ev.click)break}}
-  finally{iso.anyClick=false}
+  try{await dismiss()}finally{close()}
 }
+// A dialogue panel with answer buttons; answered by clicking a button or pressing its key. Returns the option key.
+// options: {Y:'Yes'}; icons: {key:itemIndex} draws that tool's icon on the button; at: 'right' | 'bottom'.
+export async function ask({title='',text='',options,icons={},at='right',size=22}){
+  const close=scope(),D=9000,keys=Object.keys(options),right=at==='right',w=right?450:860,x=right?W-w-24:(W-w)/2;
+  const body=txt(x+28,0,text,{fontSize:size+'px',wordWrap:{width:w-56},lineSpacing:6,depth:D+3});
+  const th=text?body.height+18:0,titleH=title?46:0,bh=48,gap=10,bw=right?w-56:(w-56-gap*(keys.length-1))/keys.length;
+  const h=26+titleH+th+(right?keys.length*(bh+gap):bh+gap)+14,y=right?Math.max(60,(H-64-h)/2):H-64-h-14;
+  const pg=gfx(D+1);panel(pg,x,y,w,h);
+  if(title)txt(x+28,y+22,title,{fontSize:'25px',color:'#f3d77a',depth:D+3});
+  body.setPosition(x+28,y+26+titleH);
+  const by0=y+26+titleH+th;
+  keys.forEach((k,i)=>{
+    const bx=right?x+28:x+28+i*(bw+gap),by=right?by0+i*(bh+gap):by0;
+    const g=gfx(D+2),draw=on=>{g.clear();g.fillStyle(on?0x4a6a96:0x2b3a52);g.fillRoundedRect(bx,by,bw,bh,10);g.lineStyle(2,on?0xf3d77a:0x6b7f9e);g.strokeRoundedRect(bx,by,bw,bh,10)};draw(false);
+    if(icons[k]!=null)drawIcon(g,icons[k],bx+30,by+bh/2,1.1);
+    txt(bx+(icons[k]!=null?58:16),by+bh/2,`${options[k]}`,{fontSize:'21px',depth:D+3}).setOrigin(0,.5);
+    if(k.length===1)txt(bx+bw-14,by+bh/2,k,{fontSize:'16px',color:'#f3d77a',depth:D+3}).setOrigin(1,.5);
+    zone(bx+bw/2,by+bh/2,bw,bh,()=>post({opt:k}),()=>draw(true),()=>draw(false));
+  });
+  try{for(;;){const ev=await next(),k=ev.opt??ev.k;
+    if(keys.includes(k))return k;
+    if(keys.length===1&&(ev.k==='ENTER'||ev.k==='SPACE'))return keys[0]}}
+  finally{close()}
+}
+// Pick one of the carried items to use (the classic useItem). Returns its ITEMS index, or -1 for none / nothing carried.
+export async function chooseItem(text,{title='Which one will you use?'}={}){
+  const have=ITEMS.map((n,i)=>i).filter(i=>G.T&BIT(i));if(!have.length)return -1;
+  const options={},icons={};for(const i of have){const k=ITEMS[i][0].toUpperCase();if(!options[k]){options[k]=ITEMS[i];icons[k]=i}}
+  options.N='None of them';
+  const k=await ask({title,text,options,icons});return k==='N'?-1:icons[k];
+}
+export const buzz=()=>beep(110,70);

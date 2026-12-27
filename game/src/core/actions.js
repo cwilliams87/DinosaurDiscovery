@@ -1,4 +1,4 @@
-import {G} from './state.js';
+import {G,reveal} from './state.js';
 import {dropIfOverloaded} from './rules.js';
 import {ITEMS,BIT} from '../data/items.js';
 // Take shed item i (index into ITEMS). Returns the bit-mask of tools dropped because the 6th tool empties your hands, or 0.
@@ -12,3 +12,13 @@ export function dropText(mask){
   const names=ITEMS.slice(0,7).filter((n,j)=>mask&BIT(j)).map(n=>n.toLowerCase());
   return 'the '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'.';
 }
+
+// Hermit: 'gone' (keys already traded), 'nogoods' (no rope or axe), or 'offer'.
+export const hermitStatus=()=>G.J===0?'gone':!(G.T&(4+32))?'nogoods':'offer';
+// Give the hermit 'R'ope or 'A'xe (or 'N'othing) for the keys. Returns true if the trade happened.
+export function hermitTrade(choice){
+  if(choice==='N')return false;
+  G.T=choice==='A'?(G.T&~32)|8:(G.T&~4)|8;G.J=0;return true;
+}
+// Walking through the forest swaps the two ends of the track (nodes 3 and 9) and reveals the map beyond.
+export function forestCleared(){G.P=12-G.P;reveal(3,4,5)}

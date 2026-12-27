@@ -5,27 +5,14 @@ import {proj,tile,slab,poly,shade} from './proj.js';
 import {drawIcon,explorer} from './art.js';
 import {W,H,gfx,txt,zone,panel,next,post,reset,bar,inventory,slotPos,say,tween} from './scene.js';
 import {wordSearch} from './wordsearch.js';
+import {drawRoom,shelf} from './room.js';
 
 const OX=450,OY=215,N=8;
 const SLOT=[[1.3,.4],[3.0,.4],[4.7,.4],[.4,1.8],[.4,3.4],[.4,5.0],[.4,6.6]]; // shelf position of shed item i
 const HUD=[935,175];
 
-function room(){
-  const f=gfx(-1000,OX,OY);
-  for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(f,x,y,(x+y)%2?0xb98a5a:0xa97b4d,0x3a2814);
-  const wr=gfx(-900,OX,OY),Hh=130;                       // back walls: y=0 plane and x=0 plane
-  poly(wr,[proj(0,0,0),proj(N,0,0),proj(N,0,Hh),proj(0,0,Hh)],0x8a6038);
-  poly(wr,[proj(0,0,0),proj(0,N,0),proj(0,N,Hh),proj(0,0,Hh)],0x76502d);
-  wr.lineStyle(1,0x000000,.18);
-  for(let k=.5;k<N;k+=.5){const a=proj(k,0,0),b=proj(k,0,Hh);wr.lineBetween(a.x,a.y,b.x,b.y);const c=proj(0,k,0),d=proj(0,k,Hh);wr.lineBetween(c.x,c.y,d.x,d.y)}
-  poly(wr,[proj(0,2.4,50),proj(0,4.2,50),proj(0,4.2,105),proj(0,2.4,105)],0x9fd2e6);                       // window
-  wr.lineStyle(4,0x4a2f18);wr.strokePoints([proj(0,2.4,50),proj(0,4.2,50),proj(0,4.2,105),proj(0,2.4,105)],true);
-  poly(wr,[proj(6,0,0),proj(7.3,0,0),proj(7.3,0,100),proj(6,0,100)],0x4b2e17);                              // door
-  const k=proj(7.05,0,48);wr.fillStyle(0xe0b020);wr.fillCircle(k.x,k.y,4);
-}
 function furniture(){
-  const sh=(x,y,w,d)=>{const g=gfx(x+y+w+d,OX,OY);slab(g,x,y,.14,d,34,0x5a3a1c);slab(g,x+w-.14,y,.14,d,34,0x5a3a1c);slab(g,x,y,w,d,6,0x7a5430,34)};
-  sh(.5,.05,5.0,.7);sh(.05,.9,.7,6.2);
+  shelf(OX,OY,.5,.05,5.0,.7);shelf(OX,OY,.05,.9,.7,6.2);
   const c=gfx(6.4+5.6+1.2+1.2,OX,OY);slab(c,6.4,5.6,1.2,1.2,46,0x9a7240);slab(c,5.3,6.6,.8,.8,30,0x8a6236);
   const b=gfx(5,OX,OY);b.fillStyle(0x000000,.25);b.fillEllipse(proj(4.5,4.5).x,proj(4.5,4.5).y+2,300,130);
 }
@@ -36,7 +23,7 @@ export async function shed(){
   for(;;){
     reset();
     const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
-    room();furniture();
+    drawRoom(OX,OY);furniture();
     txt(30,24,'You are in the shed.',{fontSize:'30px',color:'#f3d77a'});
     const ex=gfx(4.5+4.5+500,OX+proj(4.6,4.6).x,OY+proj(4.6,4.6).y);explorer(ex);
     const label=txt(0,0,'',{fontSize:'18px',backgroundColor:'#000000bb',padding:{x:8,y:4},depth:8500}).setVisible(false);

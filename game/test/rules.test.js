@@ -50,4 +50,13 @@ walk(fresh);a.ok(fresh.done());
  cur=B;interrupt();await new Promise(r=>setTimeout(r,10));
  a.deepStrictEqual(log,['a','b']);a.strictEqual(G.P,3);   // a was cancelled, b is now waiting, nothing moved
  void done}
+// forest cipher + hermit trade (shared by both views)
+import {makeForestCode} from '../src/core/puzzles.js';
+import {hermitStatus,hermitTrade,forestCleared} from '../src/core/actions.js';
+for(let n=0;n<50;n++){const f=makeForestCode();a.ok(f.X!==0&&f.X>=-2&&f.X<=2&&f.word.length<=9);
+  a.strictEqual([...f.enc].map(c=>String.fromCharCode(65+((c.charCodeAt(0)-65+f.X)%26+26)%26)).join(''),f.word);   // "A stands for A+X" decodes enc
+  a.strictEqual(f.table.length,5);a.strictEqual(f.table[0][1],String.fromCharCode(65+((f.X)%26+26)%26))}
+newGame(1);G.T=0;a.strictEqual(hermitStatus(),'nogoods');G.T=4+32;a.strictEqual(hermitStatus(),'offer');
+a.strictEqual(hermitTrade('N'),false);a.strictEqual(G.J,1);a.strictEqual(hermitTrade('A'),true);a.strictEqual(G.T,4+8);a.strictEqual(G.J,0);a.strictEqual(hermitStatus(),'gone');
+G.P=3;forestCleared();a.strictEqual(G.P,9);a.deepStrictEqual(G.reg,[3,4,5]);forestCleared();a.strictEqual(G.P,3);
 console.log('actions/loop ok');process.exit(0);

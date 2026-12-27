@@ -13,12 +13,13 @@ export function drawIcon(g,i,cx,cy,s=1){
   }
 }
 // A small explorer drawn standing at screen (0,0) in the graphics' local space.
-export function explorer(g){
+export function explorer(g,o={}){
   g.fillStyle(0x000000,.28);g.fillEllipse(0,2,34,14);
   g.fillStyle(0x3b5a8c);g.fillRect(-8,-18,6,18);g.fillRect(2,-18,6,18);
-  g.fillStyle(0xc8a24a);g.fillRoundedRect(-11,-44,22,28,6);
+  g.fillStyle(o.coat??0xc8a24a);g.fillRoundedRect(-11,-44,22,28,6);
   g.fillStyle(0xf0c9a0);g.fillCircle(0,-52,9);
-  g.fillStyle(0x7a5a2a);g.fillEllipse(0,-58,30,8);g.fillRoundedRect(-8,-68,16,12,4)}
+  if(o.hat!==false){g.fillStyle(0x7a5a2a);g.fillEllipse(0,-58,30,8);g.fillRoundedRect(-8,-68,16,12,4)}
+  if(o.glasses){g.lineStyle(2,0x222222);g.strokeCircle(-3.5,-52,3);g.strokeCircle(3.5,-52,3)}}
 export function tree(g,x,y,col=0x3f8f3f){
   const b=proj(x,y);g.fillStyle(0x000000,.22);g.fillEllipse(b.x,b.y,46,20);
   g.fillStyle(0x6b4a2a);g.fillRect(b.x-5,b.y-34,10,34);
@@ -28,11 +29,21 @@ export function rock(g,x,y,col=0x8d8f93){
   g.fillStyle(shade(col,.8));g.fillEllipse(b.x,b.y-8,44,28);g.fillStyle(col);g.fillEllipse(b.x-4,b.y-12,34,20)}
 // Place buildings on a grid footprint (x,y,w,d). Each kind is a simple recognisable silhouette.
 export function building(g,kind,x,y,w,d){
-  const style={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a]}[kind]||[0x9a7a5a,0x7c2f2f];
+  const style={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a]}[kind]||[0x9a7a5a,0x7c2f2f];
   slab(g,x,y,w,d,kind==='wreck'?26:56,style[0]);
-  if(kind==='shed'||kind==='museum'){const h=56,r=34,b=proj(x+w,y,h),c=proj(x+w,y+d,h),e=proj(x,y+d,h),m1=proj(x+w/2,y,h+r),m2=proj(x+w/2,y+d,h+r);
+  if(kind==='shed'||kind==='museum'||kind==='hut'){const h=56,r=34,b=proj(x+w,y,h),c=proj(x+w,y+d,h),e=proj(x,y+d,h),m1=proj(x+w/2,y,h+r),m2=proj(x+w/2,y+d,h+r);
     poly(g,[e,c,m2],shade(style[0],.72));poly(g,[b,c,m2,m1],style[1])}  // front gable, then the sunlit roof slope
   const door=proj(x+w*.5,y+d,0);g.fillStyle(0x201510);g.fillRoundedRect(door.x-13,door.y-38,26,38,4);
   if(kind==='mine'){g.fillStyle(0x8b6a3a);g.fillRect(door.x-18,door.y-44,5,44);g.fillRect(door.x+13,door.y-44,5,44);g.fillRect(door.x-18,door.y-48,36,6)}
   if(kind==='wreck'){const m=proj(x+w/2,y+d/2,26);g.lineStyle(5,0x4a331c);g.lineBetween(m.x,m.y,m.x+12,m.y-70)}
 }
+// An old hermit: grey robe, long beard, staff.
+export function hermit(g){
+  g.fillStyle(0x000000,.28);g.fillEllipse(0,2,38,15);
+  g.fillStyle(0x6b5a45);g.fillTriangle(-17,0,17,0,0,-52);g.fillRoundedRect(-11,-52,22,34,8);
+  g.fillStyle(0xf0c9a0);g.fillCircle(0,-58,9);g.fillStyle(0xe8e8e8);g.fillTriangle(-8,-56,8,-56,0,-36);g.fillEllipse(0,-66,22,8);
+  g.lineStyle(4,0x5a3a1c);g.lineBetween(18,2,18,-72);g.fillStyle(0x5a3a1c);g.fillCircle(18,-74,5)}
+export function campfire(g,x,y){
+  const b=proj(x,y);g.fillStyle(0x000000,.25);g.fillEllipse(b.x,b.y+2,50,20);
+  g.lineStyle(6,0x5a3a1c);g.lineBetween(b.x-16,b.y,b.x+14,b.y-8);g.lineBetween(b.x+16,b.y,b.x-14,b.y-8);
+  g.fillStyle(0xff8c1a);g.fillEllipse(b.x,b.y-18,22,34);g.fillStyle(0xffe066);g.fillEllipse(b.x,b.y-14,11,20)}

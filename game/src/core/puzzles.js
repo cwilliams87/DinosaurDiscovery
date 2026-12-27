@@ -61,3 +61,11 @@ export function createWordSearch(){
     wordDone:w=>words.find(x=>x.w===w).cells.every(([a,b])=>seen.has(a*8+b)),
     done:()=>words.every(w=>w.cells.every(([a,b])=>seen.has(a*8+b)))};
   return ws}
+// Forest magic word: a Caesar shift X (-1..2, never 0) and a word (<=9 letters) shown encoded.
+export function makeForestCode(rnd=Math.random){
+  let X=Math.floor(rnd()*4)-1;if(X===0)X=-2;
+  const shift=(ch,n)=>String.fromCharCode(65+((ch.charCodeAt(0)-65+n)%26+26)%26);
+  const pool=WORDS.filter(w=>w.length<=9),word=pool[Math.floor(rnd()*pool.length)];
+  return{X,word,enc:[...word].map(c=>shift(c,-X)).join(''),
+    table:[0,1,2,3,4].map(i=>[String.fromCharCode(65+i),shift(String.fromCharCode(65+i),X)])}; // "A stands for <shift>"
+}
