@@ -112,4 +112,21 @@ import {createMine,cOf} from '../src/core/mine.js';
   a.strictEqual(m.take(c[0]),'ok');a.strictEqual(m.take(c[1]),'dead');                       // two colours of crystal explode
   const n=createMine();a.strictEqual(n.take(e[0]),'ok');a.strictEqual(n.take(e[1]),'broke');a.strictEqual(n.mine&14336,0);
   const k=createMine();k.take(c[0]);a.ok(k.finish());a.strictEqual(cOf(G.T),c[0].col);k.bag(false);a.strictEqual(G.T&1792,0)}   // no bag: they lose their power
+// tunnel and sea (shared by both views)
+import {createTunnel} from '../src/core/tunnel.js';
+import {createCrossing,cellKind,dark,ROUGH} from '../src/core/sea.js';
+{ newGame(5);G.P=1;const T=createTunnel();a.ok(T.fromLeft);a.strictEqual(T.step(.01,new Set()),'ok');
+  a.strictEqual(T.step(5,new Set(['UP'])),'bump');a.strictEqual(T.bumps,1);                  // a huge step leaves the passage
+  // follow the middle of the passage to the far end
+  for(let i=0;i<20000;i++){const[c,d]=T.rng(T.x+3),mid=(c+d)/2,held=new Set(['RIGHT']);if(T.y<mid-4)held.add('UP');else if(T.y>mid+4)held.add('DOWN');
+    const r=T.step(.01,held);if(r==='done')break;if(r==='bump'){T.bumps--;T.y=mid}}
+  a.ok(T.x>1245,'reached the far end');T.finish();a.strictEqual(G.P,11)}
+a.ok(dark(299)&&dark(1141)&&!dark(780));a.strictEqual(ROUGH.M,11);
+a.strictEqual(cellKind(1,1),'land');a.strictEqual(cellKind(2,8),'rock');a.strictEqual(cellKind(4,1),'sub');a.strictEqual(cellKind(4,8),'rock');a.strictEqual(cellKind(32,1),'current');a.strictEqual(cellKind(32,8),'water');
+{ // with the chart at high tide (E=1) the island is reachable by search over boat positions
+  const C=createCrossing(1),start={X:C.X,Y:C.Y},seen=new Set([start.X+','+start.Y]),q=[start];let landed=false;
+  while(q.length&&!landed){const p=q.shift();for(const dir of['UP','DOWN','LEFT','RIGHT']){C.X=p.X;C.Y=p.Y;C.E=1;const r=C.move(dir);if(!r)continue;
+    if(r.end==='land'){landed=true;break}if(r.end)continue;const k=C.X+','+C.Y;if(!seen.has(k)){seen.add(k);q.push({X:C.X,Y:C.Y})}}}
+  a.ok(landed,'island reachable at high tide')}
+{ const C=createCrossing(1);C.X=2;C.Y=2;a.strictEqual(C.move('UP'),null)}                  // row 1 is land
 console.log('actions/loop ok');process.exit(0);
