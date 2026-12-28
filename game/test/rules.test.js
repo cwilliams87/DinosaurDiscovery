@@ -87,4 +87,29 @@ newGame(7);a.ok(codeOk(PAR.code.map(c=>c.charCodeAt(0)-64)));a.ok(!codeOk([1,1,1
   G.T=0;const l2=createLab();a.strictEqual(l2.putEgg().err,'noegg');a.strictEqual(l2.insertCrystals().err,'nocrystals');a.strictEqual(l2.outcome(),'noegg');
   G.T=bitE;a.ok(eggColour()===PAR.egg);const wrongC=PAR.crystal===1?512:256;G.T=bitE|wrongC;const l3=createLab();l3.putEgg();l3.insertCrystals();l3.setTemp(PAR.temp);a.strictEqual(l3.outcome(),'wrongcrystals');
   const wrongE=PAR.egg===1?4096:2048;G.T=wrongE|bitC;const l4=createLab();l4.putEgg();l4.insertCrystals();l4.setTemp(PAR.temp);a.strictEqual(l4.outcome(),'parrot')}
+// desert, swamp, mine (shared by both views)
+import {createDesert,TRACKS} from '../src/core/desert.js';
+import {createSwamp,ARROW} from '../src/core/swamp.js';
+import {createMine,cOf} from '../src/core/mine.js';
+{ newGame(5);G.P=20;const D=createDesert();a.deepStrictEqual([D.px,D.py],[2,12]);
+  a.strictEqual(D.step('W').r,'track');a.strictEqual(D.step('W').r,'blocked');   // x=0 is the border mountain
+  for(const dir of['E','E','E']){const r=D.step(dir);a.ok(['ok','blocked','tomb','track'].includes(r.r))}
+  newGame(5);G.P=1;const E=createDesert();E.step('E');const back=E.step('W');a.strictEqual(back.r,'track');a.strictEqual(back.track,TRACKS[0]);
+  E.leave(back.track);a.strictEqual(G.P,1);
+  // walk straight to the tombstone through whatever is in the way: BFS over the layout
+  newGame(5);G.P=24;const F=createDesert(),seen=new Set(),q=[[F.px,F.py]];let found=false;
+  while(q.length){const[x,y]=q.shift();if(x===F.tx&&y===F.ty){found=true;break}for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+dx)+','+(y+dy);if(!seen.has(k)&&!F.block(x+dx,y+dy)){seen.add(k);q.push([x+dx,y+dy])}}}
+  a.ok(found,'tombstone reachable')}
+{ newGame(5);G.P=9;const Z=createSwamp();a.strictEqual(Z.x,0);a.strictEqual(Z.y,Z.rl);a.strictEqual(Z.move(-1,0),'edge');Z.stay();a.strictEqual(Z.x,0);
+  Z.move(...ARROW.LEFT);Z.leave();a.strictEqual(G.P,9);
+  // the maze is perfect: every cell can be reached from the west gap
+  newGame(5);G.P=9;const Y=createSwamp(),seen=new Set(),st=[[0,Y.rl]];seen.add(Y.rl*100);
+  while(st.length){const[x,y]=st.pop();Y.x=x;Y.y=y;for(const d of Object.values(ARROW)){if(!Y.canMove(...d))continue;const nx=x+d[0],ny=y+d[1];if(nx<0||nx>=32)continue;if(!seen.has(ny*100+nx)){seen.add(ny*100+nx);st.push([nx,ny])}}}
+  a.strictEqual(seen.size,32*20)}
+{ newGame(5);G.T=0;const m=createMine();a.deepStrictEqual([m.x,m.y],[1,1]);a.strictEqual(m.move(-1,0).r,'ok');a.strictEqual(m.move(-1,0).r,'exit');
+  const its=Object.values(m.M),c=its.filter(i=>i.kind==='c'),e=its.filter(i=>i.kind==='e');
+  a.strictEqual(c.length,3);a.strictEqual(e.length,3);
+  a.strictEqual(m.take(c[0]),'ok');a.strictEqual(m.take(c[1]),'dead');                       // two colours of crystal explode
+  const n=createMine();a.strictEqual(n.take(e[0]),'ok');a.strictEqual(n.take(e[1]),'broke');a.strictEqual(n.mine&14336,0);
+  const k=createMine();k.take(c[0]);a.ok(k.finish());a.strictEqual(cOf(G.T),c[0].col);k.bag(false);a.strictEqual(G.T&1792,0)}   // no bag: they lose their power
 console.log('actions/loop ok');process.exit(0);

@@ -1,0 +1,57 @@
+import {G,PAR,has,see,reveal} from '../../core/state.js';
+import {createDesert,TRACKS} from '../../core/desert.js';
+import {good,beep,sleep} from '../bbc/engine.js';
+import {proj,shade} from './proj.js';
+import {explorer} from './art.js';
+import {W,H,gfx,txt,reset,ask,chooseItem} from './scene.js';
+
+const S=11,OX=282,OY=60;                         // 40x24 desert, drawn small: 11px per cell
+const pr=(x,y,z=0)=>({x:OX+(x-y)*S,y:OY+(x+y)*S/2-z});
+const quad=(g,pts,col)=>{g.fillStyle(col);g.fillPoints(pts,true)};
+function field(g,D){
+  g.clear();const near=D.near();
+  for(let y=0;y<24;y++)for(let x=0;x<40;x++){
+    const a=pr(x,y),b=pr(x+1,y),c=pr(x+1,y+1),d=pr(x,y+1);
+    if(D.block(x,y)){const h=12,u=p=>({x:p.x,y:p.y-h});quad(g,[d,c,u(c),u(d)],0x8a2e22);quad(g,[b,c,u(c),u(b)],0x6e241a);quad(g,[u(a),u(b),u(c),u(d)],0xc04a36)}
+    else quad(g,[a,b,c,d],near?((x+y)%2?0x8fd9d9:0x84cfcf):((x+y)%2?0xe0c27a:0xd6b86c))}
+  for(const[tx,ty]of TRACKS){const t=[pr(0,ty),pr(3,ty),pr(3,ty+1),pr(0,ty+1)];quad(g,t,0x4a6b3a)}
+  g.lineStyle(3,0x2f7a55);g.beginPath();D.trail.forEach(([x,y],i)=>{const p=pr(x+.5,y+.5);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.strokePath();
+  if(near){const p=pr(D.tx+.5,D.ty+.5);g.fillStyle(0x555555);g.fillRoundedRect(p.x-5,p.y-20,10,22,3);g.fillRect(p.x-8,p.y-2,16,4)}}
+function build(D){
+  reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
+  const g=gfx(-1000),pl=gfx(100);explorer(pl);pl.setScale(.42);
+  const place=()=>{const p=pr(D.px+.5,D.py+.5);pl.setPosition(p.x,p.y+2)};
+  const redraw=()=>{field(g,D);place()};redraw();
+  txt(30,24,'The desert',{fontSize:'30px',color:'#f3d77a'});
+  txt(30,470,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
+  const c={x:760,y:100};for(const[l,dx,dy]of[['N',1,-1],['E',1,1],['S',-1,1],['W',-1,-1]])txt(c.x+dx*26,c.y+dy*13,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
+  return redraw}
+const dirText='In which direction do you want to go?';
+export async function desert(){
+  see('desert');reveal(14,16,23);
+  const D=createDesert();globalThis.DD&&(globalThis.DD.desert=D);
+  build(D);
+  if(await ask({title:'The desert',text:'The track leads through mountains to the edge of a desert.\n\nDo you want to\u2026',options:{T:'Try to go through the desert',G:'Go back along the track'}})==='G')return;
+  const stop=(t,txt2)=>ask({title:t,text:txt2,options:{SPACE:'Leave'}});
+  if(!G.T){await stop('No compass',"You can't cross the desert safely without a compass.\n\nYou will have to leave.");return}
+  let i=await chooseItem('What will you use to help you cross the desert?');
+  while(i!==0){
+    if(!has(1)){await stop("That won't help!","You can't cross the desert safely without a compass.\n\nYou will have to turn back.");return}
+    await ask({title:"That won't help!",text:'You need something to help you find out which direction is which.',options:{SPACE:'Try again'}});
+    i=await chooseItem('What will you use to help you cross the desert?')}
+  await ask({title:'The compass will help',text:"The desert is surrounded by high mountains which you can't climb. The mountains are shown in red.\n\nThree tracks lead from the desert. You have just entered the desert on one of them. To leave the desert, you must go to the start of one of these tracks.",options:{SPACE:'Enter the desert'}});
+  const redraw=build(D);
+  for(;;){
+    const dk=await ask({title:'The desert',text:dirText,options:{N:'North',S:'South',E:'East',W:'West'}});
+    const dist=+await ask({title:'How far?',text:'How far (in km) do you want to go? Each square is 1 km.',options:Object.fromEntries('123456789'.split('').map(c=>[c,c])),at:'bottom'});
+    for(let n=0;n<dist;n++){
+      const st=D.step(dk);
+      if(st.r==='blocked'){beep(90,200);await ask({title:'Mountain!',text:"You can't climb the mountain!",options:{SPACE:'Continue'}});break}
+      redraw();await sleep(90);beep(300,20);
+      if(st.r==='tomb'){good();await ask({title:'The tombstone',text:'You are at the tombstone. It has the letters '+PAR.code.join(' ')+' written on it.',options:{SPACE:'Continue'}});break}
+      if(st.r==='track'){
+        if(await ask({title:'A track',text:'You are at a track. Do you want to leave the desert?',options:{Y:'Yes',N:'No'}})==='Y'){
+          await ask({title:'Out of the desert',text:'You walk along the track, and out of the desert.',options:{SPACE:'Continue'}});D.leave(st.track);return}
+        break}}
+    redraw()}
+}
