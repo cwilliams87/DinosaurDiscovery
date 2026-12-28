@@ -1,6 +1,7 @@
 import {ctx,COL,cls,box,t,tc,lines,sleep,good,key} from '../engine.js';
 import {space,pick,useItem,SCENES} from '../ui.js';
 import {G,has,see} from '../../../core/state.js';
+import {canOpenChest,openChest} from '../../../core/actions.js';
 // ---- WRECK (keys or axe) ----
 SCENES.wreck=async function(){
   see('wreck');cls('k');box(0,0,640,130,'g');t(2,2,'Inside the wreck is','k','g');t(2,4,'an old sea chest.','k','g');
@@ -13,11 +14,11 @@ SCENES.wreck=async function(){
     if(await pick(10,20,{T:TT+'.',L:'Leave the wreck.'},'g')==='L')return;
     if(!G.T){cls('k');lines(2,4,'You have no means of opening the chest.\n     You need some keys, or an axe.','g');await space(24);return}
     cls('k');const i=await useItem('');
-    if(i!==3&&i!==5){cls('k');tc(4,'That did not help to open the chest.','g');await sleep(1200);TT='Try again to open the chest';continue}
+    if(!canOpenChest(i)){cls('k');tc(4,'That did not help to open the chest.','g');await sleep(1200);TT='Try again to open the chest';continue}
     cls('k');box(0,0,640,130,'g');t(2,3,'The chest opens.','k','g');chest(true);
     lines(2,10,i===3?'The key fits the lock, and you\nopen the chest.':'You force the lock open with\nthe axe, and open the chest.','g');
     lines(2,15,'Inside the chest is a sea chart.\nIt shows Stegosaurus Straits.\n\nDo you want to take the chart?\n\nYes or No.  Which?','g');
-    const a=await pick(20,22,{Y:'Yes',N:'No'},'g');cls('k');G.K=0;
-    if(a==='Y'){tc(8,'You take the sea chart.','g');G.T|=128;good()}else{lines(6,6,'As you leave, the wind sweeps\nthrough the wreck, and blows\nthe chart out of the door,\nand out to sea.','y')}
+    const a=await pick(20,22,{Y:'Yes',N:'No'},'g');cls('k');openChest(a==='Y');
+    if(a==='Y'){tc(8,'You take the sea chart.','g');good()}else{lines(6,6,'As you leave, the wind sweeps\nthrough the wreck, and blows\nthe chart out of the door,\nand out to sea.','y')}
     await space(24);return}
 };

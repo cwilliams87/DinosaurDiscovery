@@ -97,3 +97,5 @@ export async function chooseItem(text,{title='Which one will you use?'}={}){
   const k=await ask({title,text,options,icons});return k==='N'?-1:icons[k];
 }
 export const buzz=()=>beep(110,70);
+// The classic game-over screen.
+export const gameOver=()=>ask({title:'Game over',text:'See if you can do better next time you play\n\nDINOSAUR DISCOVERY.',options:{SPACE:'Start again'},at:'right'});

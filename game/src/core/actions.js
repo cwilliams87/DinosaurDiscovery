@@ -25,3 +25,6 @@ export function forestCleared(){G.P=12-G.P;reveal(3,4,5)}
 // Snakes passed: swap the two ends of the track (nodes 11/9... 20-P). Cliff climbed: 31-P.
 export function snakesPassed(){see('snakes');G.P=20-G.P}
 export function cliffClimbed(){G.P=31-G.P}
+// Wreck chest: keys (item 3) or the axe (item 5) open it; taking the chart gives you item bit 128. Either way the chest is now empty.
+export const canOpenChest=i=>i===3||i===5;
+export function openChest(takeChart){G.K=0;if(takeChart)G.T|=128}

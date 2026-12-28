@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import {runGame,interrupt} from './core/loop.js';
-import {G,newGame,ESC} from './core/state.js';
+import {G,PAR,newGame,ESC} from './core/state.js';
 import {params} from './core/rules.js';
 import {bbcView,cv} from './views/bbc/index.js';
 import {QUEUE,cls} from './views/bbc/engine.js';
@@ -55,7 +55,7 @@ const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:640,height:512,
 game.events.once('iso-ready',()=>mark('iso'));
 
 // debug hooks for headless testing: #scene=name&T=items&seed=n&P=node&reg=all|1.2.3&keys=A,B&mode=modern
-window.DD={views,get G(){return G},newGame,params,cls,setMode,get mode(){return mode},display};
+window.DD={views,get G(){return G},get PAR(){return PAR},newGame,params,cls,setMode,get mode(){return mode},display};
 function start(){
   let go=()=>runGame(getView);
   if(h.get('mode'))mode=h.get('mode')==='modern'?'modern':'classic',paint();

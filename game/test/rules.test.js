@@ -70,4 +70,21 @@ const cw=makeCliffWords();a.strictEqual(cw.words.length,4);a.strictEqual(new Set
  for(const c of h.word)h.guess(c);a.ok(h.won());a.ok(!h.lost());
  const h2=createHangman(),m2=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!h2.word.includes(c));for(let i=0;i<12;i++)h2.guess(m2[i]);a.ok(h2.lost())}
 newGame(1);G.P=11;snakesPassed();a.strictEqual(G.P,9);a.ok(G.vis.includes('snakes'));G.P=11;cliffClimbed();a.strictEqual(G.P,20);
+// wreck chest + island lab (shared by both views)
+import {canOpenChest,openChest} from '../src/core/actions.js';
+import {createLab,stepLetter,codeOk,eggColour,crystalColour} from '../src/core/lab.js';
+import {PAR} from '../src/core/state.js';
+a.ok(canOpenChest(3)&&canOpenChest(5)&&!canOpenChest(2)&&!canOpenChest(-1));
+newGame(1);G.K=1;G.T=8;openChest(true);a.strictEqual(G.K,0);a.strictEqual(G.T,8|128);
+newGame(1);G.K=1;G.T=8;openChest(false);a.strictEqual(G.K,0);a.strictEqual(G.T,8);          // declined: the chart is lost
+a.strictEqual(stepLetter(26,'UP'),1);a.strictEqual(stepLetter(1,'DOWN'),26);a.strictEqual(stepLetter(5,'UP'),6);a.strictEqual(stepLetter(5,'DOWN'),4);
+newGame(7);a.ok(codeOk(PAR.code.map(c=>c.charCodeAt(0)-64)));a.ok(!codeOk([1,1,1])||PAR.code.join('')==='AAA');
+{ // a winning run: right egg, right crystals, right temperature -> win; any slip -> the original outcomes
+  newGame(7);const bitE=[0,2048,4096,8192][PAR.egg],bitC=[0,256,512,1024][PAR.crystal];G.T=bitE|bitC;
+  const lab=createLab();a.strictEqual(lab.putEgg().colour,PAR.egg);a.strictEqual(lab.putEgg().err,'already');
+  a.strictEqual(lab.insertCrystals().colour,PAR.crystal);a.strictEqual(lab.insertCrystals().err,'already');
+  a.strictEqual(lab.outcome(),'hardboiled');lab.setTemp(PAR.temp);a.strictEqual(lab.outcome(),'win');lab.setTemp(PAR.temp+1);a.strictEqual(lab.outcome(),'hardboiled');
+  G.T=0;const l2=createLab();a.strictEqual(l2.putEgg().err,'noegg');a.strictEqual(l2.insertCrystals().err,'nocrystals');a.strictEqual(l2.outcome(),'noegg');
+  G.T=bitE;a.ok(eggColour()===PAR.egg);const wrongC=PAR.crystal===1?512:256;G.T=bitE|wrongC;const l3=createLab();l3.putEgg();l3.insertCrystals();l3.setTemp(PAR.temp);a.strictEqual(l3.outcome(),'wrongcrystals');
+  const wrongE=PAR.egg===1?4096:2048;G.T=wrongE|bitC;const l4=createLab();l4.putEgg();l4.insertCrystals();l4.setTemp(PAR.temp);a.strictEqual(l4.outcome(),'parrot')}
 console.log('actions/loop ok');process.exit(0);

@@ -29,7 +29,7 @@ export function rock(g,x,y,col=0x8d8f93){
   g.fillStyle(shade(col,.8));g.fillEllipse(b.x,b.y-8,44,28);g.fillStyle(col);g.fillEllipse(b.x-4,b.y-12,34,20)}
 // Place buildings on a grid footprint (x,y,w,d). Each kind is a simple recognisable silhouette.
 export function building(g,kind,x,y,w,d){
-  const style={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a]}[kind]||[0x9a7a5a,0x7c2f2f];
+  const style={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a],lab:[0xe3e8ec,0x8a97a4]}[kind]||[0x9a7a5a,0x7c2f2f];
   slab(g,x,y,w,d,kind==='wreck'?26:56,style[0]);
   if(kind==='shed'||kind==='museum'||kind==='hut'){const h=56,r=34,b=proj(x+w,y,h),c=proj(x+w,y+d,h),e=proj(x,y+d,h),m1=proj(x+w/2,y,h+r),m2=proj(x+w/2,y+d,h+r);
     poly(g,[e,c,m2],shade(style[0],.72));poly(g,[b,c,m2,m1],style[1])}  // front gable, then the sunlit roof slope
@@ -56,3 +56,33 @@ export function snake(g,col=0x6aa84f){
   g.fillStyle(0xffffff);g.fillCircle(hx+5,hy-6,3);g.fillStyle(0x000000);g.fillCircle(hx+6,hy-6,1.5);
   g.lineStyle(2,0xd02222);g.lineBetween(hx+14,hy-1,hx+24,hy-1);g.lineBetween(hx+24,hy-1,hx+28,hy-4);g.lineBetween(hx+24,hy-1,hx+28,hy+2)}
 export const sandTile=0xe0c27a;
+// ---- wreck / island art (screen-space, centred on (0,0)) ----
+export function wreckHull(g){
+  g.fillStyle(0x000000,.25);g.fillEllipse(0,26,310,64);
+  g.fillStyle(0x5a3c20);g.fillPoints([{x:-135,y:-8},{x:135,y:-42},{x:108,y:24},{x:-98,y:38}],true);
+  g.fillStyle(0x7a5430);g.fillPoints([{x:-135,y:-8},{x:135,y:-42},{x:130,y:-30},{x:-128,y:5}],true);
+  g.lineStyle(2,0x3a2814,.8);for(let k=1;k<4;k++)g.lineBetween(-126+k*7,-4+k*9,122-k*5,-36+k*15);
+  g.lineStyle(6,0x3a2814);for(const x of[-100,-40,30,95])g.lineBetween(x,-12-(x+135)*.12,x+(x<0?-5:6),-52-(x+135)*.12);   // broken ribs
+  g.lineStyle(7,0x4a331c);g.lineBetween(-20,-14,-6,-118);g.lineBetween(-6,-118,12,-132);                                         // snapped mast
+  g.fillStyle(0xe9e0c8,.9);g.fillPoints([{x:-10,y:-108},{x:52,y:-84},{x:40,y:-60},{x:-14,y:-70}],true)}                          // torn sail
+export function chestArt(g,open){
+  g.fillStyle(0x000000,.3);g.fillEllipse(0,22,92,20);
+  g.fillStyle(0x7a4a22);g.fillRoundedRect(-40,-16,80,38,5);g.fillStyle(0xd9b95a);g.fillRect(-30,-16,7,38);g.fillRect(23,-16,7,38);
+  if(open){g.fillStyle(0x2a1a0c);g.fillEllipse(0,-14,76,16);g.fillStyle(0x8a5a2a);g.fillPoints([{x:-40,y:-18},{x:40,y:-18},{x:44,y:-62},{x:-36,y:-62}],true)}
+  else{g.fillStyle(0x8a5a2a);g.fillRoundedRect(-40,-34,80,20,7);g.fillStyle(0xd9b95a);g.fillRect(-30,-34,7,20);g.fillRect(23,-34,7,20)}
+  g.fillStyle(0xe0b020);g.fillCircle(0,-12,6)}
+export function chartArt(g){g.fillStyle(0xf0e2b8);g.fillRoundedRect(-18,-12,36,24,3);g.lineStyle(1.5,0x7a5a2a);g.strokeRoundedRect(-18,-12,36,24,3);
+  g.lineStyle(1.5,0x3a6a9a);g.lineBetween(-12,-4,-4,2);g.lineBetween(-4,2,6,-5);g.lineBetween(6,-5,13,4);g.fillStyle(0xc23a2e);g.fillCircle(12,5,2)}
+export function palm(g,x,y){
+  const b=proj(x,y);g.fillStyle(0x000000,.22);g.fillEllipse(b.x,b.y,50,20);
+  g.lineStyle(7,0x7a5a2a);g.lineBetween(b.x,b.y,b.x+8,b.y-62);
+  for(const[a,c]of[[-34,-8],[-24,-26],[0,-34],[26,-26],[36,-8]]){g.lineStyle(6,0x2f8a3c);g.lineBetween(b.x+8,b.y-62,b.x+8+a,b.y-62+c+22)}
+  g.fillStyle(0x6b4a2a);g.fillCircle(b.x+6,b.y-58,4)}
+export function rowboat(g){
+  g.fillStyle(0x000000,.25);g.fillEllipse(0,14,120,26);
+  g.fillStyle(0x8a5a2a);g.fillPoints([{x:-56,y:-12},{x:56,y:-12},{x:40,y:14},{x:-40,y:14}],true);
+  g.fillStyle(0xb9854a);g.fillPoints([{x:-56,y:-12},{x:56,y:-12},{x:50,y:-4},{x:-50,y:-4}],true);
+  g.lineStyle(4,0x5a3a1c);g.lineBetween(-30,-6,48,-34)}
+export function babyDino(g,col=0x58c85a){
+  const P=[[0,0],[28,-8],[44,-12],[56,-8],[64,-20],[70,-14],[66,-6],[60,0],[72,8],[88,10],[104,6],[110,10],[100,16],[84,16],[72,20],[70,30],[64,30],[62,20],[40,20],[38,30],[32,30],[30,20],[12,12]],s=.7;
+  g.fillStyle(col);g.fillPoints(P.map(([x,y])=>({x:(x-55)*s,y:(y-10)*s})),true);g.fillStyle(0xffffff);g.fillCircle(9,-22,3.5);g.fillStyle(0x000000);g.fillCircle(10,-22,1.6)}
