@@ -1,4 +1,5 @@
 import {G,see,reveal} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {ITEMS,BIT} from '../../data/items.js';
 import {takeFromShed,dropText} from '../../core/actions.js';
 import {proj,tile,slab,poly,shade} from './proj.js';
@@ -20,6 +21,7 @@ const itemPos=i=>{const p=proj(SLOT[i][0],SLOT[i][1],34+18);return{x:OX+p.x,y:OY
 
 export async function shed(){
   see('shed');
+  if(session.passed('shed')){await wordSearch();G.P=1;reveal(1);return}
   for(;;){
     reset();
     const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);

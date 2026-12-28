@@ -1,11 +1,13 @@
 import {ctx,COL,cls,box,t,tc,lines,clr,sleep,beep,good,key} from '../engine.js';
 import {space,pick,useItem,gameOver,SCENES} from '../ui.js';
 import {G,has,see} from '../../../core/state.js';
+import {session} from '../../../core/session.js';
 import {fmtTime} from '../../../core/rules.js';
 import {createCrossing,dark,ROUGH,startTide} from '../../../core/sea.js';
 // ---- SEA (choose departure time, then SEA2 crossing) ----
 SCENES.sea=async function(){
-  see('sea');cls('k');tc(2,'T H E   S E A   V O Y A G E','g');box(40,38,560,3,'g');
+  see('sea');if(session.passed('sea'))return await crossing(session.get('sea.E'));
+  cls('k');tc(2,'T H E   S E A   V O Y A G E','g');box(40,38,560,3,'g');
   lines(0,6,'You are on the beach.\n\nThere is a boat on the beach that\nyou can use to sail to the island.','g');
   t(0,13,'Do you want to','g');t(4,15,'Try to sail to the island,','g');t(0,17,'or  Return to the wreck.','g');t(0,19,'Which?','g');
   if(await pick(8,19,{T:'Try to sail to the island.',R:'Return to the wreck.'},'g')==='R'){cls('k');lines(5,7,'You leave the rowing boat,\nand walk back to the wreck.','g');await space(24);return}
@@ -22,7 +24,7 @@ SCENES.sea=async function(){
     cls('k');lines(0,2,"You will have to do the best you\ncan without a watch.\n\nDo you want to leave in the",'g');
     lines(4,8,'Early morning\n\nMorning\n\nAfternoon\n\nor  Late afternoon','g');t(0,18,'Which?','g');
     const k=await pick(8,18,{E:'Early morning.',M:'Morning.',A:'Afternoon.',L:'Late afternoon.'},'g');B=ROUGH[k]*60}
-  const E=startTide(B);
+  const E=session.get('sea.E',()=>startTide(B));
   cls('k');tc(2,'T H E   S E A   V O Y A G E','g');
   if(has(128))lines(0,6,'Fortunately you have a sea chart for\nStegosaurus Straits. It shows where\nthere are dangerous rocks just below\nthe surface, and where the strong\ncurrents are.','g'),lines(0,13,'But the chart is no use except at about\nhigh tide.  If you leave at the wrong\ntime, you won\'t know where the\ndangers are, even with the chart.','y');
   else lines(0,6,'As you do not have a sea chart for\nStegosaurus Straits, you cannot tell\nwhere there are dangerous rocks hidden\njust below the water, or where the\nstrong currents are.\n\nSo your journey will be very difficult.','g');
@@ -32,11 +34,12 @@ SCENES.sea=async function(){
   if(has(128)){t(0,15,'If the tide is high, your chart shows','y');t(0,16,'dangerous submerged rocks:','y');t(34,16,'\u25BC','r');t(0,18,'and currents:','y');t(34,18,'\u2192','w');t(0,20,'But your chart is useless if the','y');t(0,21,'tide is not high.','y')}
   else lines(0,15,"Without a sea chart, you can't tell\nwhere the currents are, nor where\nthere are dangerous rocks just below\nthe water.",'y');
   await space(28);
+  session.pass('sea');
   return await crossing(E);
 };
 const ARROW={16:'\u2196',32:'\u2190',64:'\u2193',128:'\u2199',144:'\u2197',192:'\u2192'};
 async function crossing(E){
-  const C=createCrossing(E),cell=C.cell;globalThis.DD&&(globalThis.DD.sea=C);
+  const C=session.get('sea',()=>createCrossing(E)),cell=C.cell;globalThis.DD&&(globalThis.DD.sea=C);
   const draw=(msg)=>{cls('k');tc(0,'The Sea Crossing','y');
     for(let y=1;y<=11;y++)for(let x=1;x<=19;x++){const v=cell(x,y),px=16+(x-1)*32,py=48+(y-1)*32;
       box(px,py,32,32,v===1?'r':'b');if(v===1)continue;ctx.fillStyle=COL.r;

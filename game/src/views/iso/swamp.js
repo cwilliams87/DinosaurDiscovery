@@ -1,4 +1,5 @@
 import {see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {createSwamp,ARROW} from '../../core/swamp.js';
 import {beep} from '../bbc/engine.js';
 import {explorer} from './art.js';
@@ -17,8 +18,8 @@ function maze(g,Z){
 export async function swamp(){
   see('swamp');
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
-  await say('You have wandered into a swamp. There is a maze of pathways, but only a few paths lead safely all the way through the swamp.',{title:'The swamp'});
-  const Z=createSwamp();globalThis.DD&&(globalThis.DD.swamp=Z);
+  if(!session.passed('swamp'))await say('You have wandered into a swamp. There is a maze of pathways, but only a few paths lead safely all the way through the swamp.',{title:'The swamp'});
+  session.pass('swamp');const Z=session.get('swamp',createSwamp);globalThis.DD&&(globalThis.DD.swamp=Z);
   reset();const bg2=gfx(-2000);bg2.fillStyle(0x14231b);bg2.fillRect(0,0,W,H);
   maze(gfx(0),Z);
   const ring=gfx(90),pl=gfx(100);ring.fillStyle(0xf3d77a,.9);ring.fillEllipse(0,0,22,11);explorer(pl);pl.setScale(.4);

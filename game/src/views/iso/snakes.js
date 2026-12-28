@@ -1,4 +1,5 @@
 import {see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {makeAnagram} from '../../core/puzzles.js';
 import {snakesPassed} from '../../core/actions.js';
 import {mulberry} from '../../core/rules.js';
@@ -48,10 +49,11 @@ async function anagram(n,{word,scrambled}){
 }
 export async function snakes(){
   const{pl,snakes:sn}=scene();
-  await ask({title:'Anagram adders',text:'There are three snakes on the path. They are anagram adders.\n\nTo get past them safely, you must solve three anagrams.',options:{SPACE:'Face the snakes'}});
+  if(!session.passed('snakes'))await ask({title:'Anagram adders',text:'There are three snakes on the path. They are anagram adders.\n\nTo get past them safely, you must solve three anagrams.',options:{SPACE:'Face the snakes'}});
+  session.pass('snakes');
   for(let n=0;n<3;n++){
     await walkTo(pl,[1.4,3.4,5.3][n],ROW+.5,700);
-    await anagram(n,makeAnagram(n));
+    await anagram(n,session.get('snakes'+n,()=>makeAnagram(n)));
     await tween(sn[n],{alpha:0,y:sn[n].y-40},650);
     if(n<2)await ask({title:'Correct!',text:'That snake slithers away. Two more to go'.replace('Two more',n===0?'Two more':'One more')+'.',options:{SPACE:'Next snake'}});
   }

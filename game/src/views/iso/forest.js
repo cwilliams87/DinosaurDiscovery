@@ -1,4 +1,5 @@
 import {G,has,see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {makeForestCode} from '../../core/puzzles.js';
 import {forestCleared} from '../../core/actions.js';
 import {mulberry} from '../../core/rules.js';
@@ -28,7 +29,7 @@ function scene(){
   return{pl,v};
 }
 async function magicWord(){
-  const code=makeForestCode(),{word,enc,table}=code,close=scope(),D=9000,x=W-474,y=70,w=450,h=560;
+  const code=session.get('forest',makeForestCode),{word,enc,table}=code,close=scope(),D=9000,x=W-474,y=70,w=450,h=560;
   if(globalThis.DD)globalThis.DD.code=code; // test hook
   const pg=gfx(D);panel(pg,x,y,w,h);
   txt(x+28,y+22,'The magic word',{fontSize:'26px',color:'#f3d77a',depth:D+2});
@@ -50,6 +51,7 @@ async function magicWord(){
 }
 export async function forest(){
   see('forest');const{pl,v}=scene();
+  if(!session.passed('forest')){
   if(await ask({title:'The path is blocked',text:'The path is blocked by vines and creepers, growing between the trees.\n\nDo you want to try to get through the forest?',options:{Y:'Yes',N:'No'}})==='N')return;
   if(!has(32)){await ask({title:'No way through',text:'You do not have anything that you can use to cut through the creepers.\n\nYou will have to turn back.',options:{SPACE:'Turn back'}});return}
   for(;;){
@@ -60,6 +62,7 @@ export async function forest(){
   await walkTo(pl,3.2,ROW+.5,900);
   await tween(v,{alpha:.45},500);
   await ask({title:'Magic creepers',text:'With the axe, you can cut through most of the creepers. But some of the creepers are magic.\n\nTo get past the magic creepers, you need to use a magic word. The magic word is given in code, and you must work out what the word is.',options:{SPACE:'Show me the code'}});
+  }session.pass('forest');
   const word=await magicWord();
   await tween(v,{alpha:0},700);
   await ask({title:'Correct!',text:`The magic word was ${word}.\n\nUsing the magic word, and the axe, you can walk through the forest safely.`,options:{SPACE:'Walk on'}});

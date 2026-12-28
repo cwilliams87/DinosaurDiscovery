@@ -1,4 +1,5 @@
 import {G,PAR,has,see,reveal} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {createDesert,TRACKS} from '../../core/desert.js';
 import {good,beep,sleep} from '../bbc/engine.js';
 import {proj,shade} from './proj.js';
@@ -29,8 +30,9 @@ function build(D){
 const dirText='In which direction do you want to go?';
 export async function desert(){
   see('desert');reveal(14,16,23);
-  const D=createDesert();globalThis.DD&&(globalThis.DD.desert=D);
+  const D=session.get('desert',createDesert);globalThis.DD&&(globalThis.DD.desert=D);
   build(D);
+  if(!session.passed('desert')){
   if(await ask({title:'The desert',text:'The track leads through mountains to the edge of a desert.\n\nDo you want to\u2026',options:{T:'Try to go through the desert',G:'Go back along the track'}})==='G')return;
   const stop=(t,txt2)=>ask({title:t,text:txt2,options:{SPACE:'Leave'}});
   if(!G.T){await stop('No compass',"You can't cross the desert safely without a compass.\n\nYou will have to leave.");return}
@@ -40,6 +42,7 @@ export async function desert(){
     await ask({title:"That won't help!",text:'You need something to help you find out which direction is which.',options:{SPACE:'Try again'}});
     i=await chooseItem('What will you use to help you cross the desert?')}
   await ask({title:'The compass will help',text:"The desert is surrounded by high mountains which you can't climb. The mountains are shown in red.\n\nThree tracks lead from the desert. You have just entered the desert on one of them. To leave the desert, you must go to the start of one of these tracks.",options:{SPACE:'Enter the desert'}});
+  }session.pass('desert');
   const redraw=build(D);
   for(;;){
     const dk=await ask({title:'The desert',text:dirText,options:{N:'North',S:'South',E:'East',W:'West'}});

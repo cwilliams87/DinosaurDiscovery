@@ -1,11 +1,13 @@
 import {ctx,COL,cls,box,t,tc,lines,clr,sleep,beep,good,held,key} from '../engine.js';
 import {space,pick,useItem,gameOver,SCENES} from '../ui.js';
 import {G,has,see} from '../../../core/state.js';
+import {session} from '../../../core/session.js';
 import {createMine,cN,throwAway,itemName,HELD} from '../../../core/mine.js';
 // ---- MINE (torch; regenerated maze, items per original rules) ----
 SCENES.mine=async function(){
   see('mine');cls('k');
   const toolOK=async()=>{cls('k');tc(3,'You are in the entrance of','w');tc(5,'the Arcanjada mine.','w');if(!G.T)return false;const i=await useItem('');return i===1};
+  if(!session.passed('mine')){
   for(;;){
     if(await toolOK())break;
     cls('k');if(!has(2)){lines(2,4,"You can't see inside the mine,\nand you do not have a torch.\n\nYou will have to turn back.",'w');await space(24);return}
@@ -17,7 +19,8 @@ SCENES.mine=async function(){
     t(2,18,'Do you want to throw '+((G.T&1792)?'these':'this'),'w');t(2,19,'away before you go into the mine?','w');t(8,22,'Yes, or No.  Which?','w');
     if(await pick(10,24,{Y:'Yes',N:'No'},'w')==='Y'){throwAway();cls('k');lines(2,7,'You throw it down a deep hole.','w');await space(24)}}
   cls('k');lines(0,2,"In the mine, you can move along the\ntunnels, and up and down the shafts.\nUse the arrow keys to move.\n\nThere are eggs and crystals of several\ndifferent colours.  You can collect\ncrystals, but the eggs are so big\nthat you can carry only one of them.\n\nThe torch's beam is not very strong.\nYou can't see very far with it, so\nbe careful not to get lost.",'w');await space(26,'Press the SPACE BAR to enter the mine.');
-  const m=createMine(),{W,Hh,g,M}=m;
+  }session.pass('mine');
+  const m=session.get('mine',createMine),{W,Hh,g,M}=m;
   const status=()=>{clr(24,31,'k');tc(25,'Use the arrow keys.','w');t(1,27,'You have '+m.heldText(),'c');t(1,28,'from the mine.','c')};
   const draw=()=>{box(0,0,640,384,'k');
     for(let dy=-2;dy<=2;dy++)for(let dx=-3;dx<=3;dx++){const gx=m.x+dx,gy=m.y+dy;if(gx<0||gy<0||gx>=W||gy>=Hh)continue;const X=(dx+3)*40+60,Y=(dy+2)*40+80;

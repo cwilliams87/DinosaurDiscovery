@@ -1,4 +1,5 @@
 import {G,has,see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {makeCliffWords} from '../../core/puzzles.js';
 import {cliffClimbed} from '../../core/actions.js';
 import {good} from '../bbc/engine.js';
@@ -52,6 +53,7 @@ async function sortWords(S,top,{words,sorted}){
 }
 export async function cliff(){
   see('cliff');const top=G.P===11,S=scene(top);
+  if(!session.passed('cliff')){
   if(await ask({title:'A dangerous cliff',text:`You have come to ${top?'the top of':'the bottom of'} a dangerous cliff.\n\nDo you want to try to climb ${top?'down':'it'}?`,options:{Y:'Yes',N:'No'}})==='N')return;
   if(!has(4)){await ask({title:'Too dangerous',text:'The cliff is much too dangerous to climb without a rope.\n\nYou will have to turn back.',options:{SPACE:'Turn back'}});return}
   for(;;){
@@ -61,7 +63,9 @@ export async function cliff(){
   }
   S.drawRope(true);
   await ask({title:'The rope',text:(top?'You tie the rope round a tree at the top of the cliff.':'You manage to throw the rope round a tree at the top of the cliff.')+`\n\nTo climb ${top?'down':'up'}, you must arrange some words in alphabetical order.`,options:{SPACE:'Start climbing'}});
-  await sortWords(S,top,makeCliffWords());
+  }else S.drawRope(true);
+  session.pass('cliff');
+  await sortWords(S,top,session.get('cliff',makeCliffWords));
   await ask({title:'Safe!',text:`You make it safely ${top?'down':'up'} the cliff.`,options:{SPACE:'Continue'}});
   cliffClimbed();
 }

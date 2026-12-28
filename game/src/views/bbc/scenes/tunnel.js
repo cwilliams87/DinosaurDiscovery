@@ -1,10 +1,12 @@
 import {ctx,COL,cls,box,t,tc,lines,beep,good,held,loop} from '../engine.js';
 import {space,pick,cursor,useItem,SCENES} from '../ui.js';
 import {G,has,see} from '../../../core/state.js';
+import {session} from '../../../core/session.js';
 import {createTunnel} from '../../../core/tunnel.js';
 // ---- TUNNEL (torch; steer with arrows, two at once for diagonals) ----
 SCENES.tunnel=async function(){
   see('tunnel');
+  if(!session.passed('tunnel')){
   for(;;){
     cls('k');tc(4,"You're at the entrance of a dark tunnel.",'y');
     let lit=false;
@@ -16,7 +18,8 @@ SCENES.tunnel=async function(){
       if(await pick(10,18,{T:'Try the tunnel again.',L:'Leave the tunnel.'})==='L')return;continue}
     break;
   }
-  const T=createTunnel(),{col}=T,fromLeft=T.fromLeft;globalThis.DD&&(globalThis.DD.tunnel=T);
+  }session.pass('tunnel');
+  const T=session.get('tunnel',createTunnel),{col}=T,fromLeft=T.fromLeft;globalThis.DD&&(globalThis.DD.tunnel=T);
   const px=(X)=>X/2,py=(Y)=>(1024-Y)/2;
   await loop(dt=>{
     const r=T.step(dt,held);if(r==='bump'){beep(100,40);held.clear()}

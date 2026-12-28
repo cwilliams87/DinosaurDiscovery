@@ -1,4 +1,4 @@
-import {ESC} from '../../core/state.js';
+import {ESC,CANCEL,flags} from '../../core/state.js';
 export const cv=Object.assign(document.createElement('canvas'),{width:640,height:512}),ctx=cv.getContext('2d');
 export const COL={k:'#000',r:'#e8001a',g:'#00d800',y:'#f0f000',b:'#1020ff',m:'#e000e0',c:'#00e0e0',w:'#ffffff'};
 export let FG='y',BG='k';
@@ -22,7 +22,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=KN[e.key]||(e.key.length===1?e.key.toUpperCase():null);held.delete(k)});
 addEventListener('blur',()=>held.clear());
 export const QUEUE=[];
-export function key(){if(QUEUE.length){const k=QUEUE.shift();return k==='ESC'?Promise.reject(ESC):Promise.resolve(k)}held.clear();return new Promise((res,rej)=>{waiterRej=rej;waiter=k=>k==='ESC'&&!NOSAVE?rej(ESC):res(k)})}
+export function key(){if(flags.cancel)return Promise.reject(CANCEL);if(QUEUE.length){const k=QUEUE.shift();return k==='ESC'?Promise.reject(ESC):Promise.resolve(k)}held.clear();return new Promise((res,rej)=>{waiterRej=rej;waiter=k=>k==='ESC'&&!NOSAVE?rej(ESC):res(k)})}
 // Drop a pending key() without resolving it (cancelKey), or reject it (abortKey).
 export const cancelKey=()=>{waiter=null;waiterRej=null};
 export function abortKey(reason){const r=waiterRej;cancelKey();if(r)r(reason)}
@@ -32,5 +32,5 @@ export function tree(cx,top){ctx.fillStyle=COL.m;for(let r=0;r<6;r++)for(let c=-
 // ---- real-time helper: run fn(dtSeconds) each frame until it returns a value ----
 export function loop(fn){return new Promise((res,rej)=>{let last=performance.now(),dead=false;
   const esc=e=>{if(e.key==='Escape'){dead=true;removeEventListener('keydown',esc);rej(ESC)}};addEventListener('keydown',esc);
-  const f=now=>{if(dead)return;const dt=Math.min(.05,(now-last)/1000);last=now;const r=fn(dt);if(r!==undefined){removeEventListener('keydown',esc);res(r)}else requestAnimationFrame(f)};requestAnimationFrame(f)})}
+  const f=now=>{if(dead)return;if(flags.cancel){dead=true;removeEventListener('keydown',esc);rej(CANCEL);return}const dt=Math.min(.05,(now-last)/1000);last=now;const r=fn(dt);if(r!==undefined){removeEventListener('keydown',esc);res(r)}else requestAnimationFrame(f)};requestAnimationFrame(f)})}
 export const good_=()=>beep(520,40);

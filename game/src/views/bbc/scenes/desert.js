@@ -1,10 +1,12 @@
 import {ctx,COL,cls,box,t,tc,lines,clr,sleep,beep,good} from '../engine.js';
 import {space,pick,useItem,SCENES} from '../ui.js';
 import {G,PAR,has,see,reveal} from '../../../core/state.js';
+import {session} from '../../../core/session.js';
 import {createDesert,TRACKS,DIRV} from '../../../core/desert.js';
 // ---- DESERT (compass; dead-reckoning to the tombstone) ----
 SCENES.desert=async function(){
   see('desert');reveal(14,16,23);
+  if(!session.passed('desert')){
   cls('k');lines(2,7,'The track leads through mountains\nto the edge of a desert.','g');
   t(2,12,'You may either','g');t(6,14,'Try to go through the desert, or','g');t(6,15,'Go back along the track.','g');t(2,18,'Which?','g');
   if(await pick(10,18,{T:'Try to go through the desert.',G:'Go back along the track.'},'g')==='G')return;
@@ -13,8 +15,9 @@ SCENES.desert=async function(){
   while(i!==0){cls('k');t(2,4,"That won't help!",'g');if(!has(1)){lines(2,7,"You can't cross the desert safely\nwithout a compass.\n\nYou will have to turn back.",'g');await space(24);return}
     lines(2,11,'You need something to help you\nfind out which direction is which.','g');await space(24);cls('k');i=await useItem('')}
   cls('k');lines(2,3,'Yes - the compass will help.\n\nThe desert is surrounded by high\nmountains which you can\'t climb.\nThe mountains are shown in red.\n\nThree tracks lead from the desert.\nYou have just entered the desert\non one of them.  To leave the\ndesert, you must go to the start\nof one of these tracks.','g');await space(28);
+  }session.pass('desert');
   const WD=40,HT=24,CS=16,TR=TRACKS;
-  const D=createDesert(),{tx,ty,block,trail}=D;let near=false;
+  const D=session.get('desert',createDesert),{tx,ty,block,trail}=D;let near=false;
   const draw=()=>{const{px,py}=D;near=D.near();cls('k');
     for(let y=0;y<HT;y++)for(let x=0;x<WD;x++)box(x*CS,y*CS,CS,CS,block(x,y)?'r':(near?'c':'y'));
     TR.forEach(([x,y])=>{box(0,y*CS,3*CS,CS,'k');box(0,y*CS+6,3*CS,3,'g')});

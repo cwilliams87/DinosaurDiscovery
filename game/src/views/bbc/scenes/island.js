@@ -1,11 +1,12 @@
 import {ctx,COL,cls,box,t,tc,lines,sleep,beep,good,key,dino} from '../engine.js';
 import {space,pick,gameOver,SCENES} from '../ui.js';
 import {G,PAR,has,see} from '../../../core/state.js';
+import {session} from '../../../core/session.js';
 import {createLab,stepLetter,codeOk,LAB_ERR} from '../../../core/lab.js';
 import {COLNAME} from '../../../data/items.js';
 // ---- ISLAND LAB ----
 SCENES.island=async function(){
-  see('island');cls('k');
+  see('island');if(!session.passed('island')){cls('k');
   lines(0,3,'You leave the boat on the beach.\n\nYou walk up to the laboratory.\n\nThere is a combination lock on the door.\n\nDo you want to','y');
   let A='Try to open the door';
   for(;;){
@@ -23,7 +24,8 @@ SCENES.island=async function(){
   cls('k');lines(0,2,'You push the door.\n\nIt opens!','y');good();await sleep(900);
   cls('c');box(0,0,640,512,'k');ctx.strokeStyle=COL.g;ctx.lineWidth=3;ctx.strokeRect(300,20,320,470);
   lines(1,3,'Inside there is the\nmachine for hatching\nthe dinosaur egg.','y');t(24,2,'INCUBATOR','w');t(23,6,'TEMPERATURE','w');t(25,7,'CONTROL','w');t(30,13,'EGG','w');await space(24);
-  const lab=createLab();
+  }session.pass('island');
+  const lab=session.get('island',createLab);
   for(;;){
     cls('k');tc(2,'Do you want to','y');
     const items=[['A','Alter the temperature'],['I','Insert the crystals'],['P','Put the egg in'],['S','Switch on'],['R','Return to the boat']];

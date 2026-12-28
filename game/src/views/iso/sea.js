@@ -1,4 +1,5 @@
 import {G,has,see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {fmtTime} from '../../core/rules.js';
 import {createCrossing,cellKind,dark,ROUGH,startTide} from '../../core/sea.js';
 import {good,beep,sleep} from '../bbc/engine.js';
@@ -48,16 +49,19 @@ export async function sea(){
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const C0=createCrossing(8),g0=gfx(0);board(g0,C0);txt(30,24,'The sea voyage',{fontSize:'30px',color:'#f3d77a'});
   const b0=pr(17.5,3.5),boat0=gfx(50,b0.x,b0.y);rowboat(boat0);boat0.setScale(.4);
+  const chart=has(128);let E;
+  if(session.passed('sea'))E=session.get('sea.E');else{
   if(await ask({title:'The beach',text:'You are on the beach.\n\nThere is a boat on the beach that you can use to sail to the island.\n\nDo you want to\u2026',options:{T:'Try to sail to the island',R:'Return to the wreck'}})==='R'){
     await ok('You leave the rowing boat, and walk back to the wreck.');return}
   let B,watch=false;
   if(G.T){watch=await chooseItem('You need to decide what time to start your journey.\n\nHow are you going to tell the time?')===4;if(!watch)await ok("That won't help you tell the time.")}
   if(watch){for(;;){B=await timePanel();if(!dark(B))break;await ok("It's too dark then! Choose again.")}}
   else{const k=await ask({title:'What time?',text:'You will have to do the best you can without a watch.\n\nDo you want to leave in the\u2026',options:{E:'Early morning',M:'Morning',A:'Afternoon',L:'Late afternoon'}});B=ROUGH[k]*60}
-  const E=startTide(B),chart=has(128);
+  E=session.get('sea.E',()=>startTide(B));
   await ask({title:'The Sea Voyage',text:chart?"Fortunately you have a sea chart for Stegosaurus Straits. It shows where there are dangerous rocks just below the surface, and where the strong currents are.\n\nBut the chart is no use except at about high tide. If you leave at the wrong time, you won't know where the dangers are, even with the chart.":'As you do not have a sea chart for Stegosaurus Straits, you cannot tell where there are dangerous rocks hidden just below the water, or where the strong currents are.\n\nSo your journey will be very difficult.',options:{SPACE:'Continue'}});
   await ask({title:'How to sail',text:'Use the arrow keys (or click the arrows) to move your boat to the island, avoiding the rocks.\n\nThere are a lot of currents; you will probably get caught in some.\n\nGrey rocks are visible.'+(chart?' If the tide is high, your chart shows dangerous submerged rocks (red) and currents (white arrows). But your chart is useless if the tide is not high.':" Without a sea chart, you can't tell where the currents are, nor where there are dangerous rocks just below the water."),options:{SPACE:'Set sail'}});
-  const C=createCrossing(E);globalThis.DD&&(globalThis.DD.sea=C);
+  session.pass('sea');}
+  const C=session.get('sea',()=>createCrossing(E));globalThis.DD&&(globalThis.DD.sea=C);
   reset();const bg2=gfx(-2000);bg2.fillStyle(0x14231b);bg2.fillRect(0,0,W,H);
   const g=gfx(0);board(g,C);
   txt(30,24,'The sea crossing',{fontSize:'30px',color:'#f3d77a'});

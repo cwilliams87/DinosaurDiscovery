@@ -2,11 +2,13 @@ import {ctx,COL,cls,box,t,tc,lines,beep,good,key} from '../engine.js';
 import {space,SCENES} from '../ui.js';
 import {has,see} from '../../../core/state.js';
 import {createHangman} from '../../../core/puzzles.js';
+import {session} from '../../../core/session.js';
 // ---- QUICKSAND (hangman, 12 lives) ----
 SCENES.qsand=async function(){
-  see('qsand');cls('k');tc(2,'You have fallen into quicksand.','y');lines(2,5,'To escape, you must find a hidden\nword by guessing its letters.\n\nBe careful - every time you get\na letter wrong you\nwill sink further.','y');await space(28);
+  see('qsand');if(!session.passed('qsand')){cls('k');tc(2,'You have fallen into quicksand.','y');lines(2,5,'To escape, you must find a hidden\nword by guessing its letters.\n\nBe careful - every time you get\na letter wrong you\nwill sink further.','y');await space(28);
+  }session.pass('qsand');
   for(;;){
-    const h=createHangman(),w=h.word;
+    const h=session.get('qsand',createHangman),w=h.word;
     const draw=()=>{cls('k');t(0,1,'Here is the word:','y');[...w].forEach((c,i)=>t(19+i*2,1,h.got.has(c)?c:'*','y'));
       box(0,330,640,190,'y');box(0,330,640,Math.max(0,(12-h.lives))*14,'r'); // sand rises
       const sink=(12-h.lives)*10;ctx.fillStyle=COL.w;ctx.fillRect(560,150+sink,10,60);ctx.beginPath();ctx.arc(565,140+sink,10,0,7);ctx.fill();
@@ -21,6 +23,6 @@ SCENES.qsand=async function(){
     }
     if(!h.lost()){good();tc(12,'Well done - now you can leave the quicksand.','y');await space(28);return}
     tc(12,'The quicksand has got you!','r');tc(14,'The word was '+w+'.','w');await space(28);
-    cls('k');tc(8,'You had better try again','y');tc(10,'with a different word!','y');await space(28);
+    cls('k');tc(8,'You had better try again','y');tc(10,'with a different word!','y');await space(28);session.drop('qsand');
   }
 };

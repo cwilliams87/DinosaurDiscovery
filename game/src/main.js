@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import {runGame,interrupt} from './core/loop.js';
+import {runGame,interrupt,runScene} from './core/loop.js';
+import {session} from './core/session.js';
 import {G,PAR,newGame,ESC} from './core/state.js';
 import {params} from './core/rules.js';
 import {bbcView,cv} from './views/bbc/index.js';
@@ -24,7 +25,7 @@ function paint(){btns.forEach(b=>b.classList.toggle('on',b.dataset.m===mode))}
 function setMode(m){
   if(m===mode)return;mode=m;localStorage.setItem('dd.mode',m);paint();
   const shown=display.current==='iso'?'modern':'classic';
-  pending=shown!==m;note.textContent=pending?'Switching at the next scene\u2026':'';
+  pending=shown!==m;note.textContent=pending?'Switching\u2026':'';
   interrupt();
 }
 btns.forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>setMode(b.dataset.m))});
@@ -55,7 +56,7 @@ const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:640,height:512,
 game.events.once('iso-ready',()=>mark('iso'));
 
 // debug hooks for headless testing: #scene=name&T=items&seed=n&P=node&reg=all|1.2.3&keys=A,B&mode=modern
-window.DD={views,get G(){return G},get PAR(){return PAR},newGame,params,cls,setMode,get mode(){return mode},display};
+window.DD={session,views,get G(){return G},get PAR(){return PAR},newGame,params,cls,setMode,get mode(){return mode},display};
 function start(){
   let go=()=>runGame(getView);
   if(h.get('mode'))mode=h.get('mode')==='modern'?'modern':'classic',paint();
@@ -63,7 +64,7 @@ function start(){
     newGame(+h.get('seed')||1);G.T=+h.get('T')||0;G.reg=h.get('reg')==='all'?'all':[];
     if(h.get('reg')&&h.get('reg')!=='all')G.reg.push(...h.get('reg').split('.').map(Number));
     if(h.get('P'))G.P=+h.get('P');
-    const s=h.get('scene');go=()=>{const v=getView();return s==='map'?v.askDirection():s==='title'?v.title():v.scenes[s]()};
+    const s=h.get('scene');go=()=>{const v=getView();return s==='map'?v.askDirection():s==='title'?v.title():runScene(getView,s)};
   }
   go().catch(e=>{if(e!==ESC)console.error(e)});
 }

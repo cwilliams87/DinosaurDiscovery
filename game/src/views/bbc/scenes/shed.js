@@ -2,11 +2,12 @@ import {ctx,COL,FG,cls,box,t,tc,lines,sleep,beep,good,key} from '../engine.js';
 import {space,pick,cursor,SCENES} from '../ui.js';
 import {G,see,reveal} from '../../../core/state.js';
 import {createWordSearch} from '../../../core/puzzles.js';
+import {session} from '../../../core/session.js';
 import {takeFromShed,dropText} from '../../../core/actions.js';
 import {ITEMS,BIT} from '../../../data/items.js';
 // ---- SHED ----
 async function wordSearch(){
-  const W=createWordSearch(),{g,seen}=W;
+  session.pass('shed');const W=session.get('shed',createWordSearch),{g,seen}=W;
   const draw=()=>{cls('k');tc(1,'Use the arrow keys',FG);tc(2,'to find these words:',FG);
     box(20,50,330,330,'r');
     for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const x=24+cc*40,y=54+rr*40,v=seen.has(rr*8+cc);box(x,y,36,36,v?'c':'r');ctx.fillStyle=COL[v?'k':'y'];ctx.fillText(g[rr][cc],x+18,y+19)}
@@ -20,6 +21,7 @@ async function wordSearch(){
 }
 SCENES.shed=async function(){
   see('shed');
+  if(session.passed('shed')){await wordSearch();G.P=1;reveal(1);return}
   for(;;){
     cls('k');tc(1,'You are in the shed.',FG);
     // shed picture

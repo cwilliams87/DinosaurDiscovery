@@ -18,7 +18,7 @@ src/views/iso/   the modern look: 1280x720 isometric 2D scenes (procedural place
 src/views/display.js   which renderer is on screen (resizes the canvas, fades between them)
 src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the active view
 ```
-**Switching:** the Classic/Modern button (top right) or F2. On a map prompt it switches at once; anywhere else it waits for the next scene, because puzzle state lives inside each scene. Scenes the modern view doesn't have yet are shown in the classic look and the button says so.
+**Switching:** the Classic/Modern button (top right) or F2, at any time. On a map prompt it switches at once; inside a scene the scene is interrupted and re-run in the other view. Puzzle state (word search, code, quicksand word, desert/swamp/mine/tunnel/sea position, incubator contents, ...) lives in `core/session.js`, so the new view carries on where the old one stopped and skips the scene's intro. Typed-in answers for the forest, cliff and snakes restart from their first letter (the puzzle itself is kept).
 
 A **view** is `{id, scenes:{name:async()=>...}, title, askDirection, interlude, saveScreen}`. `core/loop.js` reads the active view
 before every scene, so a second (isometric) view can be switched in at scene boundaries without touching data or rules.

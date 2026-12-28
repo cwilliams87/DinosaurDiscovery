@@ -41,6 +41,18 @@ const fresh=createWordSearch();               // flood the whole puzzle by walki
 const walk=(w)=>{for(const d of['UP','DOWN','LEFT','RIGHT']){const[dr,dc]={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]}[d],r=w.r+dr,c=w.c+dc;
   if(r<0||c<0||r>7||c>7||!w.solid.has(r*8+c)||w.seen.has(r*8+c))continue;const ok=w.move(d);a.ok(ok);walk(w);const back={UP:'DOWN',DOWN:'UP',LEFT:'RIGHT',RIGHT:'LEFT'}[d];w.move(back)}};
 walk(fresh);a.ok(fresh.done());
+// switching view in the middle of a scene: the scene is cancelled, re-run in the new view and gets its puzzle state back
+import {session} from '../src/core/session.js';
+import {flags} from '../src/core/state.js';
+{const log=[];let release,made=0;
+ const mk=id=>({id,title:async()=>{},interlude:async()=>{},saveScreen:async()=>{},askDirection:()=>new Promise(()=>{}),cancel:()=>release&&release(CANCEL),scenes:{}});
+ const A=mk('a'),B=mk('b');
+ A.scenes.island=async()=>{const st=session.get('x',()=>({n:++made}));session.pass('x');log.push('a'+st.n);await new Promise((res,rej)=>{release=rej})};
+ B.scenes.island=async()=>{const st=session.get('x',()=>({n:++made}));log.push('b'+st.n+session.passed('x'));G.P=1};
+ let cur=A;newGame(1);G.P=29;session.clear();
+ runGame(()=>cur,{skipTitle:true});await new Promise(r=>setTimeout(r,10));
+ cur=B;interrupt();await new Promise(r=>setTimeout(r,10));
+ a.deepStrictEqual(log,['a1','b1true']);a.strictEqual(made,1);a.strictEqual(flags.cancel,false);a.strictEqual(session.passed('x'),false)}   // finished for real: cleared
 // switching view while a map prompt waits: the old view is cancelled and the new one is asked next
 {const log=[];let release;
  const mk=id=>({id,scenes:{},title:async()=>{},interlude:async()=>{},saveScreen:async()=>{},

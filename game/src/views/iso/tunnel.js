@@ -1,4 +1,5 @@
 import {G,has,see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {createTunnel} from '../../core/tunnel.js';
 import {good,beep,held,loop} from '../bbc/engine.js';
 import {explorer} from './art.js';
@@ -18,17 +19,19 @@ function passage(g,col){
 export async function tunnel(){
   see('tunnel');
   reset();const bg=gfx(-2000);bg.fillStyle(0x0b0f0c);bg.fillRect(0,0,W,H);
-  const T=createTunnel(),{col}=T;globalThis.DD&&(globalThis.DD.tunnel=T);
+  const T=session.get('tunnel',createTunnel),{col}=T;globalThis.DD&&(globalThis.DD.tunnel=T);
   passage(gfx(0),col);
   txt(30,24,'The tunnel',{fontSize:'30px',color:'#f3d77a'});
   const L=pr(col[0].x,(col[0].c+col[0].d)/2),R=pr(col[col.length-1].x,(col[col.length-1].c+col[col.length-1].d)/2);
   txt(L.x+4,L.y-52,'\u25C0 To the shed',{fontSize:'16px',color:'#f3d77a'});txt(R.x+6,R.y-40,'To the mine \u25B6',{fontSize:'16px',color:'#f3d77a'});
+  if(!session.passed('tunnel')){
   for(;;){
     let lit=false;
     if(G.T)lit=await chooseItem("You're at the entrance of a dark tunnel.\n\nWhat will you use to help you see?")===1;
     if(lit)break;
     if(!has(2)){await ask({title:'Too dark',text:"It is too dark for you to see where you are going.\n\nYou don't have a torch, so you will have to turn back.",options:{SPACE:'Turn back'}});return}
     if(await ask({title:'Too dark',text:'It is too dark for you to see where you are going.\n\nYou must use something to help you see.\n\nWhat do you want to do?',options:{T:'Try the tunnel again',L:'Leave the tunnel'}})==='L')return}
+  }session.pass('tunnel');
   const glow=gfx(99),pl=gfx(100);glow.fillStyle(0xffd070,.16);glow.fillEllipse(0,0,190,95);explorer(pl);pl.setScale(.42);
   const px=W-474;panel(gfx(7000),px,430,450,250);
   const hud=txt(px+28,450,'',{fontSize:'22px'});txt(px+28,535,'Use the arrow keys (hold two at once for diagonals), or press the arrows.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:394}});

@@ -1,4 +1,5 @@
 import {G,see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {createLab,LAB_ERR,stepLetter,codeOk} from '../../core/lab.js';
 import {LAB_MSG} from '../../data/text.js';
 import {COLNAME} from '../../data/items.js';
@@ -87,6 +88,7 @@ function interior(lab,st){
 const leave=async()=>{await ask({title:'Back to the mainland',text:'You return to the beach. You get back into the boat and sail back to the mainland.',options:{SPACE:'Sail back'}});G.P=24};
 export async function island(){
   see('island');outside();
+  if(!session.passed('island')){
   let A='Try to open the door';
   for(;;){
     const k=await ask({title:'The laboratory',text:'You leave the boat on the beach and walk up to the laboratory.\n\nThere is a combination lock on the door.\n\nDo you want to\u2026',options:{T:A,R:'Return to the boat'}});
@@ -95,7 +97,8 @@ export async function island(){
     await ask({title:'It does not open',text:'You push the door, but it does not open.\n\nYou have not got the right combination.',options:{SPACE:'Try again'}});A='Try the door again';
   }
   good();await ask({title:'It opens!',text:'You push the door.\n\nIt opens!\n\nInside there is the machine for hatching the dinosaur egg.',options:{SPACE:'Go in'}});
-  const lab=createLab(),st={};let notice='';
+  }session.pass('island');
+  const lab=session.get('island',createLab),st={egg:lab.eggC,cry:lab.cryC};let notice='';
   for(;;){
     interior(lab,st);
     const k=await ask({title:'The incubator',text:(notice?notice+'\n\n':'')+`Temperature set to ${lab.temp}\u00B0C.\n\nDo you want to\u2026`,options:{A:'Alter the temperature',I:'Insert the crystals',P:'Put the egg in',S:'Switch on',R:'Return to the boat'}});

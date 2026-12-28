@@ -1,4 +1,5 @@
 import {see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {createHangman} from '../../core/puzzles.js';
 import {good,beep} from '../bbc/engine.js';
 import {tile,proj,poly} from './proj.js';
@@ -25,7 +26,7 @@ function scene(){
 }
 const KEYS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 async function play(S){
-  const h=createHangman();if(globalThis.DD)globalThis.DD.hang=h; // test hook
+  const h=session.get('qsand',createHangman);if(globalThis.DD)globalThis.DD.hang=h; // test hook
   const close=scope(),D=9000,x=W-474,y=60,w=450,ph=580,cols=7,kw=(w-56)/cols;
   panel(gfx(D),x,y,w,ph);
   txt(x+28,y+20,'Find the hidden word',{fontSize:'26px',color:'#f3d77a',depth:D+2});
@@ -42,7 +43,7 @@ async function play(S){
       kg.fillStyle(!h.tried.has(c)?0x2b3a52:h.got.has(c)?0x2f7a55:0x7a2f2f);kg.fillRoundedRect(kx+3,ky,kw-6,50,8)});
     for(let i=0;i<12;i++){lg.fillStyle(i<h.lives?0xe9d9a8:0x5a2020);lg.fillCircle(x+38+i*34,y+ph-36,10)}
     [...h.word].forEach((c,i)=>slots[i].setText(h.got.has(c)?c:'*'))};
-  draw();
+  draw();if(h.lives<12)S.sink(h.lives);
   try{while(!h.won()&&!h.lost()){
     const ev=await next();if(!ev.k||!/^[A-Z]$/.test(ev.k))continue;
     const r=h.guess(ev.k);if(r==='repeat'){buzz();continue}
@@ -56,10 +57,12 @@ export async function qsand(){
   see('qsand');
   for(;;){
     const S=scene();
-    await ask({title:'Quicksand!',text:'You have fallen into quicksand.\n\nTo escape, you must find a hidden word by guessing its letters.\n\nBe careful \u2014 every time you get a letter wrong you will sink further.',options:{SPACE:'Try to escape'}});
+    if(!session.passed('qsand'))await ask({title:'Quicksand!',text:'You have fallen into quicksand.\n\nTo escape, you must find a hidden word by guessing its letters.\n\nBe careful \u2014 every time you get a letter wrong you will sink further.',options:{SPACE:'Try to escape'}});
+    session.pass('qsand');
     const h=await play(S);
     if(!h.lost()){good();await ask({title:'Safe!',text:'Well done \u2014 now you can leave the quicksand.',options:{SPACE:'Climb out'}});return}
     await ask({title:'The quicksand has got you!',text:`The word was ${h.word}.`,options:{SPACE:'Continue'}});
     await ask({title:'Try again',text:'You had better try again with a different word!',options:{SPACE:'Try again'}});
+    session.drop('qsand');
   }
 }

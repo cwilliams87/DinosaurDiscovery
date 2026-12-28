@@ -1,4 +1,5 @@
 import {G,has,see} from '../../core/state.js';
+import {session} from '../../core/session.js';
 import {createMine,throwAway,itemName,HELD} from '../../core/mine.js';
 import {good,beep,sleep} from '../bbc/engine.js';
 import {tile,slab,proj} from './proj.js';
@@ -18,6 +19,7 @@ function entrance(){
   txt(30,24,'The Arcanjada mine',{fontSize:'30px',color:'#f3d77a'})}
 export async function mine(){
   see('mine');entrance();
+  if(!session.passed('mine')){
   for(;;){
     let i=-1;
     if(G.T)i=await chooseItem('You are in the entrance of the Arcanjada mine.\n\nIt is very dark inside. What will you use to help you see?');
@@ -29,7 +31,8 @@ export async function mine(){
     const list=HELD.filter(([b])=>G.T&b).map(([,n])=>n).join(', ');
     if(await ask({title:'You have been here before',text:`You have already collected ${list}.\n\nDo you want to throw ${G.T&1792?'these':'this'} away before you go into the mine?`,options:{Y:'Yes',N:'No'}})==='Y'){throwAway();await ask({title:'Gone',text:'You throw it down a deep hole.',options:{SPACE:'Continue'}})}}
   await ask({title:'Into the mine',text:'In the mine, you can move along the tunnels, and up and down the shafts.\n\nThere are eggs and crystals of several different colours. You can collect crystals, but the eggs are so big that you can carry only one.\n\nUse the arrow keys (or click the arrows) to move. The torch lights only the tunnels close to you.',options:{SPACE:'Go in'}});
-  const m=createMine(),{W:MW,Hh,g,M}=m;globalThis.DD&&(globalThis.DD.mine=m);
+  }session.pass('mine');
+  const m=session.get('mine',createMine),{W:MW,Hh,g,M}=m;globalThis.DD&&(globalThis.DD.mine=m);
   reset();bg();
   const px=W-474;panel(gfx(7000),px,430,450,250);const held=txt(px+28,450,'',{fontSize:'20px',color:'#7fe0c8',wordWrap:{width:394}});dpad(px+225,590);
   txt(30,24,'The mine',{fontSize:'30px',color:'#f3d77a'});

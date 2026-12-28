@@ -6,8 +6,8 @@ export const eggColour=()=>G.T&2048?1:G.T&4096?2:3;          // 1 yellow, 2 gree
 export const crystalColour=()=>G.T&256?1:G.T&512?2:3;
 export function createLab(){
   const lab={I:0,temp:40,
-    putEgg(){if(!(G.T&14336))return{err:'noegg'};if(lab.I&4)return{err:'already'};lab.I+=4;const colour=eggColour();if(colour===PAR.egg)lab.I+=8;return{colour}},
-    insertCrystals(){if(!(G.T&1792))return{err:'nocrystals'};if(lab.I&1)return{err:'already'};lab.I+=1;const colour=crystalColour();if(colour===PAR.crystal)lab.I+=2;return{colour}},
+    putEgg(){if(!(G.T&14336))return{err:'noegg'};if(lab.I&4)return{err:'already'};lab.I+=4;const colour=lab.eggC=eggColour();if(colour===PAR.egg)lab.I+=8;return{colour}},
+    insertCrystals(){if(!(G.T&1792))return{err:'nocrystals'};if(lab.I&1)return{err:'already'};lab.I+=1;const colour=lab.cryC=crystalColour();if(colour===PAR.crystal)lab.I+=2;return{colour}},
     setTemp(t){lab.temp=t;lab.I=(lab.I&15)|(t===PAR.temp?16:0)},
     outcome:()=>labOutcome(lab.I)};
   return lab}

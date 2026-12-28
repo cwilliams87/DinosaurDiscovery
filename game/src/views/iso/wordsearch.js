@@ -1,9 +1,10 @@
 import {createWordSearch} from '../../core/puzzles.js';
+import {session} from '../../core/session.js';
 import {W,H,gfx,txt,zone,panel,next,post,reset,say,bar} from './scene.js';
 
 // The shed word search as a carved stone tablet. Same rules as the classic view (core/puzzles.js createWordSearch).
 export async function wordSearch(){
-  reset();const ws=createWordSearch(),C=58,GX=335,GY=170;
+  session.pass('shed');reset();const ws=session.get('shed',createWordSearch),C=58,GX=335,GY=170;
   if(globalThis.DD)globalThis.DD.ws=ws; // test hook
   const bg=gfx(0);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const tab=gfx(10);panel(tab,290,50,700,600,{fill:0x4a3f33,alpha:1,stroke:0xb09a6b});
