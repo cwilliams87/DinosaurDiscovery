@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {preloadSprites,initSprites} from './sprites.js';
 import {key,cancelKey} from '../bbc/engine.js';
 import {CANCEL,G} from '../../core/state.js';
 import {ITEMS,BIT} from '../../data/items.js';
@@ -9,7 +10,9 @@ export const W=1280,H=720,FONT='"Segoe UI",Roboto,Arial,sans-serif';
 export const iso={scene:null,objs:[],anyClick:false};
 export class IsoScene extends Phaser.Scene{
   constructor(){super({key:'iso',active:true})}
+  preload(){preloadSprites(this.load)}
   create(){
+    initSprites(this);
     iso.scene=this;this.cameras.main.setBackgroundColor('#14231b');
     this.input.on('pointerdown',()=>{if(iso.anyClick)post({click:true})});
     this.game.events.emit('iso-ready');

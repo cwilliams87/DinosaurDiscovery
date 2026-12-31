@@ -14,7 +14,7 @@ Run: `npm install`, then `npm run dev` (or `npm run build` and serve `dist/`). T
 src/data/    game content shared by every view: items, word lists, map graph (MOVES/REVEAL), sea grid, hermit/museum/lab text
 src/core/    rules.js (tides, items, lab), puzzles.js (pure generators), state.js (G, saves), loop.js (view-independent game flow)
 src/views/bbc/   the classic look: 640x512 canvas, 40x32 text cells, MODE 1 palette; one file per scene in scenes/
-src/views/iso/   the modern look: 1280x720 isometric 2D scenes (procedural placeholder art); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
+src/views/iso/   the modern look: 1280x720 isometric 2D scenes (SVG sprites in `public/sprites`, see ART.md there; floors, walls and buildings are still drawn in code); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
 src/views/display.js   which renderer is on screen (resizes the canvas, fades between them)
 src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the active view
 ```
