@@ -34,9 +34,9 @@ export async function title(){
   txt(W/2,150,'DISCOVERY',{fontSize:'64px',color:'#f3d77a',fontStyle:'bold'}).setOrigin(.5);
   txt(W/2,H-96,'\u00A9 Jacaranda Wiley Ltd 1985',{fontSize:'20px',color:'#c9d6b8'}).setOrigin(.5);
   txt(W/2,H-56,'Press SPACE or click to continue',{fontSize:'22px'}).setOrigin(.5);
-  const stop=dismiss();let done=false;stop.then(()=>done=true);
+  const stop=dismiss();let done=false;
   const go=async()=>{while(!done){await Promise.all([walk(d[0],-200,W+200,12000),walk(d[1],-480,W+200,15000)]);}};
-  go().catch(()=>{});await stop;
+  go().catch(()=>{});try{await stop}finally{done=true}// also on a view switch (rejects), or the dinosaurs would keep walking
   backdrop();
   await say('Authors:\n\nR. B. Cosgrove\nE. A. Hartley\nJ. M. Pitot\nP. Pryce-Davies\nR. Thrupp\n\nSoftware design and BBC programming by D. L. Smith\n\n(Browser rebuild of the 1985 original)',{title:'Dinosaur Discovery'});
   for(;;){
