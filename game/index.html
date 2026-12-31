@@ -7,6 +7,9 @@
 html,body{margin:0;height:100%;background:#0d1210;color:#9fb08e;font:13px "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
 #game{position:fixed;inset:0}
 #toggle{position:fixed;top:12px;right:12px;z-index:20;display:flex;background:#10160fcc;border:2px solid #d9b95a;border-radius:999px;padding:3px;backdrop-filter:blur(4px);box-shadow:0 2px 10px #0008}
+#crt{position:fixed;top:12px;right:196px;z-index:20;font:600 14px "Segoe UI",Roboto,Arial,sans-serif;color:#d9e6c8;background:#10160fcc;border:2px solid #d9b95a;border-radius:999px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(4px)}
+#crt.on{background:#d9b95a;color:#1b1608}
+body[data-view=iso] #crt{display:none}
 #toggle button{font:600 14px "Segoe UI",Roboto,Arial,sans-serif;color:#d9e6c8;background:none;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}
 #toggle button.on{background:#d9b95a;color:#1b1608}
 #toggle button:not(.on):hover{background:#ffffff18}
@@ -17,6 +20,7 @@ body[data-view=iso] #help{display:none}
 </style></head><body data-view="bbc">
 <div id="game"></div>
 <div id="fade"></div>
+<button id="crt" tabindex="-1" aria-pressed="false" title="Scanlines and screen curve for the Classic look">CRT</button>
 <div id="toggle" role="group" aria-label="Graphics style"><button data-m="classic" tabindex="-1" title="BBC Micro graphics (F2 switches)">Classic</button><button data-m="modern" tabindex="-1" title="Isometric graphics (F2 switches)">Modern</button></div>
 <div id="note" aria-live="polite"></div>
 <p id="help">Arrow keys move &middot; first letter of an answer, then RETURN (BACKSPACE undoes) &middot; SPACE continues &middot; ESC saves &middot; F2 switches graphics</p>

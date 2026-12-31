@@ -20,6 +20,8 @@ src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the acti
 ```
 **Switching:** the Classic/Modern button (top right) or F2, at any time. On a map prompt it switches at once; inside a scene the scene is interrupted and re-run in the other view. Puzzle state (word search, code, quicksand word, desert/swamp/mine/tunnel/sea position, incubator contents, ...) lives in `core/session.js`, so the new view carries on where the old one stopped and skips the scene's intro. Typed-in answers for the forest, cliff and snakes restart from their first letter (the puzzle itself is kept).
 
+**CRT option:** a CRT button (left of the mode switch, Classic view only, off by default, remembered) adds scanlines, a soft screen edge and a slight barrel curve to the classic picture. It is three built-in Phaser filters on the classic image (`setCrt` in `src/main.js`), nothing in the game logic.
+
 A **view** is `{id, scenes:{name:async()=>...}, title, askDirection, interlude, saveScreen}`. `core/loop.js` reads the active view
 before every scene, so a second (isometric) view can be switched in at scene boundaries without touching data or rules.
 Debug: `#scene=mine&T=127&seed=3&P=11&reg=all` runs one scene; `&keys=A,B` pre-queues keys.
