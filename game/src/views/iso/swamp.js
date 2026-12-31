@@ -3,16 +3,16 @@ import {session} from '../../core/session.js';
 import {createSwamp,ARROW} from '../../core/swamp.js';
 import {beep} from '../bbc/engine.js';
 import {explorer} from './art.js';
+import {shade} from './proj.js';
+import {sprite} from './sprites.js';
 import {W,H,gfx,txt,next,reset,ask,say,panel} from './scene.js';
 import {dpad} from './dpad.js';
 
-const S=24,OX=24,OY=100,WH=12;
+const S=24,OX=20,OY=100,WH=12;       // 24 px cells = 8-px mini tiles at 3 screen px per art pixel
 const pr=(x,y,z=0)=>({x:OX+x*S,y:OY+y*S-z});
 function maze(g,Z){
-  const{W:MW,H:MH,wall,rl,rr}=Z,T=3,hz=(x,y)=>{const a=pr(x,y,WH);g.fillStyle(0x3f8a58);g.fillRect(a.x-T,a.y-T,S+2*T,2*T);g.fillStyle(0x2a6a42);g.fillRect(a.x-T,a.y+T,S+2*T,WH);g.fillStyle(0xc4f2cf);g.fillRect(a.x-T,a.y-T,S+2*T,2)},
-    vt=(x,y)=>{const a=pr(x,y,WH);g.fillStyle(0x3f8a58);g.fillRect(a.x-T,a.y-T,2*T,S+2*T);g.fillStyle(0x2a6a42);g.fillRect(a.x-T,a.y+S+T,2*T,WH)};
-  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const a=pr(i,j);g.fillStyle((i+j)%2?0x2a4a35:0x274530);g.fillRect(a.x,a.y,S,S);
-    if((i*7+j*13)%5===0){g.fillStyle(0x3a6a45);g.fillRect(a.x+6,a.y+8,6,3)}}
+  const{W:MW,H:MH,wall,rl,rr}=Z,A=3,hz=(x,y)=>{const a=pr(x,y,WH);sprite(g,'hedge-h',a.x-A,a.y-A,{px:A})},vt=(x,y)=>{const a=pr(x,y,WH);sprite(g,'hedge-v',a.x-A,a.y-A,{px:A})};
+  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const a=pr(i,j),c=(i+j)%2?0x3a6a45:0x35603f;g.fillStyle(c);g.fillRect(a.x,a.y,S,S);sprite(g,`mt-marsh${(i*5+j*3)%4}`,a.x,a.y,{px:A,tint:shade(c,1.08)})}
   for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){                                                   // walls after floors, rows top to bottom
     if(j===0)hz(i,0);if(i===0&&j!==rl)vt(0,j);
     if(wall[j][i].E&&!(i===MW-1&&j===rr))vt(i+1,j);if(wall[j][i].S)hz(i,j+1)}}

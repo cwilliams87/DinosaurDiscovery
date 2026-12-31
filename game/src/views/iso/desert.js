@@ -3,29 +3,32 @@ import {session} from '../../core/session.js';
 import {createDesert,TRACKS} from '../../core/desert.js';
 import {good,beep,sleep} from '../bbc/engine.js';
 import {proj,shade} from './proj.js';
+import {sprite} from './sprites.js';
 import {explorer} from './art.js';
 import {W,H,gfx,txt,reset,ask,chooseItem} from './scene.js';
 
-const S=19,OX=24,OY=100;                          // 40x24 desert, 16 screen px per cell (= one 16-px tile at 1x)
+const S=16,OX=60,OY=120;                          // 40x24 desert, 16 screen px per cell = one 8-px mini tile at 2 screen px per art pixel
 const pr=(x,y,z=0)=>({x:OX+x*S,y:OY+y*S-z});
 const quad=(g,pts,col)=>{g.fillStyle(col);g.fillPoints(pts,true)};
+const mt=(g,kind,x,y,tint,z=0)=>{const p=pr(x,y,z);g.fillStyle(tint);g.fillRect(p.x,p.y,S,S);sprite(g,`mt-${kind}${(x*7+y*3)%4}`,p.x,p.y,{px:2,tint:shade(tint,1.08)})};
+function terrain(g,D,near){                          // static: redrawn only when the water near the tomb appears
+  g.clear();
+  for(let y=0;y<24;y++)for(let x=0;x<40;x++){
+    if(D.block(x,y)){g.fillStyle(0x8a2e22);g.fillRect(OX+x*S,OY+(y+1)*S-8,S,8);mt(g,'rock',x,y,0xc04a36,8)}
+    else mt(g,'sand',x,y,near?((x+y)%2?0x8fd9d9:0x84cfcf):((x+y)%2?0xe0c27a:0xd6b86c))}
+  for(const[tx,ty]of TRACKS)for(let x=0;x<3;x++)mt(g,'marsh',x,ty,0x4a8a3a)}
 function field(g,D){
   g.clear();const near=D.near();
-  for(let y=0;y<24;y++)for(let x=0;x<40;x++){
-    const a=pr(x,y),b=pr(x+1,y),c=pr(x+1,y+1),d=pr(x,y+1);
-    if(D.block(x,y)){const h=8,u=p=>({x:p.x,y:p.y-h});quad(g,[d,c,u(c),u(d)],0x8a2e22);quad(g,[u(a),u(b),u(c),u(d)],0xc04a36)}
-    else quad(g,[a,b,c,d],near?((x+y)%2?0x8fd9d9:0x84cfcf):((x+y)%2?0xe0c27a:0xd6b86c))}
-  for(const[tx,ty]of TRACKS){const t=[pr(0,ty),pr(3,ty),pr(3,ty+1),pr(0,ty+1)];quad(g,t,0x4a6b3a)}
   g.lineStyle(3,0x2f7a55);g.beginPath();D.trail.forEach(([x,y],i)=>{const p=pr(x+.5,y+.5);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.strokePath();
   if(near){const p=pr(D.tx+.5,D.ty+.5);g.fillStyle(0x555555);g.fillRoundedRect(p.x-5,p.y-20,10,22,3);g.fillRect(p.x-8,p.y-2,16,4)}}
 function build(D){
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
-  const g=gfx(-1000),pl=gfx(100);explorer(pl);pl.setScale(1/3);
+  const gT=gfx(-1000),g=gfx(-900),pl=gfx(100);explorer(pl);pl.setScale(1/3);let lastNear=null;
   const place=()=>{const p=pr(D.px+.5,D.py+.5);pl.setPosition(p.x,p.y+2)};
-  const redraw=()=>{field(g,D);place()};redraw();
+  const redraw=()=>{const n=D.near();if(n!==lastNear){lastNear=n;terrain(gT,D,n)}field(g,D);place()};redraw();
   txt(30,24,'The desert',{fontSize:'30px',color:'#f3d77a'});
-  txt(24,570,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
-  const c={x:700,y:590};for(const[l,dx,dy]of[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]])txt(c.x+dx*26,c.y+dy*26,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
+  txt(60,530,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
+  const c={x:730,y:590};for(const[l,dx,dy]of[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]])txt(c.x+dx*26,c.y+dy*26,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
   return redraw}
 const dirText='In which direction do you want to go?';
 export async function desert(){

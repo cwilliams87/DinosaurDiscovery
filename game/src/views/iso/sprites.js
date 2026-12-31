@@ -25,11 +25,11 @@ function walk(p,g,img){
   if(img.texture.key!==key&&scene.textures.exists(key))img.setTexture(key);
   img.setFlipX(p.dir==='s'&&p.flip)}
 // Attach sprite `key` to graphics `g`: its origin sits at (ox,oy) in g's local space. Returns false if the sprite isn't loaded.
-export function sprite(g,key,ox=0,oy=0,{s=1,tint,a=1,walk}={}){
+export function sprite(g,key,ox=0,oy=0,{s=1,tint,a=1,walk,px}={}){   // px: screen pixels per art pixel, overriding the scene's grid
   if(!scene||!META[key]||!scene.textures.exists(key))return false;
   if(!g.__sprites){g.__sprites=true;const clear=g.clear;g.clear=function(){kill(g);return clear.call(this)}}   // redraw = start again
   const[w,h,tx,ty,k]=META[key],img=scene.add.image(0,0,key).setOrigin(tx/w,ty/h);if(tint!=null)img.setTint(tint);
-  let z=s*(k===3?PX:k);if(k===2)z=Math.max(2,Math.round(z));                                          // icons: whole-number scales only
+  let z=px!=null?px*s:s*(k===3?PX:k);if(k===2)z=Math.max(2,Math.round(z));                                          // icons: whole-number scales only
   g.once('destroy',()=>kill(g));
   const p={g,img,ox,oy,s:z,a,walk,lx:null,ly:null,dir:'d',until:0};pairs.push(p);
   if(walk)g.walkDir=(dx,dy)=>{p.until=scene.time.now+HOLD_MS;p.dir=Math.abs(dx)>Math.abs(dy)?'s':dy<0?'u':'d';if(p.dir==='s')p.flip=dx<0};   // for scenes that scroll the world instead of moving the player

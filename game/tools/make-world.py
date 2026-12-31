@@ -44,6 +44,41 @@ def wall(g,r):
     for x in(1,5,9,13):put(g,x,1,185);put(g,x,14,185);put(g,x+1,3,250)
 for kind,fn in(('grass',grass),('dirt',dirt),('water',water),('plank',plank),('stone',stone),('wall',wall)):
     for v in range(4):tile(f'tile-{kind}{v}',fn,hash(kind)%999+v*17)
+# ---- mini tiles (8x8) for the big boards: desert, swamp, sea. The game draws them at 2-4 screen px per art pixel -------------------
+def tile8(name,fn,seed):
+    r=random.Random(seed);g=[[232]*8 for _ in range(8)]
+    fn(g,r);im=Image.new('RGBA',(8,8))
+    for y in range(8):
+        for x in range(8):v=max(0,min(255,g[y][x]));im.putpixel((x,y),(v,v,v,255))
+    im.save(f'public/sprites/{name}.png');meta[name]=[8,8,0,0,1];names.append(name)
+def p8(g,x,y,v):
+    if 0<=x<8 and 0<=y<8:g[y][x]=v
+def sand8(g,r):
+    for _ in range(4):p8(g,r.randrange(8),r.randrange(8),198)
+    for _ in range(3):p8(g,r.randrange(8),r.randrange(8),253)
+    x,y=r.randrange(5),r.randrange(8);p8(g,x,y,212);p8(g,x+1,y,212);p8(g,x+2,y,212)
+def water8(g,r):
+    y=r.randrange(1,3);x=r.randrange(0,4);[p8(g,x+i,y,255) for i in range(3)];[p8(g,x+i+1,y+1,205) for i in range(2)]
+    y=r.randrange(5,7);x=r.randrange(0,4);[p8(g,x+i,y,250) for i in range(3)]
+def rock8(g,r):
+    for i in range(8):p8(g,i,0,255);p8(g,0,i,246)
+    for _ in range(2):x,y=r.randrange(1,6),r.randrange(1,7);[p8(g,x+i,y+i,176) for i in range(3)]
+    for _ in range(3):p8(g,r.randrange(8),r.randrange(8),208)
+def marsh8(g,r):
+    for _ in range(2):x,y=r.randrange(1,6),r.randrange(1,7);[p8(g,x+a,y+b,196) for a,b in((0,0),(2,0),(1,1))]
+    for _ in range(3):p8(g,r.randrange(8),r.randrange(8),253)
+for kind,fn in(('sand',sand8),('water',water8),('rock',rock8),('marsh',marsh8)):
+    for v in range(4):tile8(f'mt-{kind}{v}',fn,hash(kind)%999+v*31)
+# ---- hedge walls for the swamp: a horizontal piece is 10x6 (2 top + 4 front), a vertical piece 2x13 ---------------------------------
+def hedge(name,w,h,top_h,face_h):
+    c=Canvas(w,h,0,0,1);r=random.Random(w*h)
+    c.rect(0,0,w,top_h,'3');c.rect(0,top_h,w,face_h,'2')
+    if w>2:c.rect(1,top_h,w-2,face_h,'2')
+    c.rect(0,h-1,w,1,'1') if w>2 else c.rect(0,h-1,w,1,'1')
+    for _ in range(max(2,w*h//10)):c.px(r.randrange(w),r.randrange(h),r.choice('4443'))
+    meta[name]=c.save(name);names.append(name)
+hedge('hedge-h',10,6,2,4)
+hedge('hedge-v',2,13,9,4)
 # ---- flowers (not tinted) ---------------------------------------------------------------------------------------------------
 for n,col in(('w','W'),('y','J'),('r','D')):
     c=Canvas(5,6,2,5);c.px(2,0,col);c.px(1,1,col);c.px(3,1,col);c.px(2,2,col);c.px(2,1,'Y' if n!='y' else 'A');c.px(2,3,'2');c.px(2,4,'2')

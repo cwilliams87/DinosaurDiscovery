@@ -4,23 +4,26 @@ import {fmtTime} from '../../core/rules.js';
 import {createCrossing,cellKind,dark,ROUGH,startTide} from '../../core/sea.js';
 import {good,beep,sleep} from '../bbc/engine.js';
 import {rowboat,rock} from './art.js';
+import {shade} from './proj.js';
+import {sprite} from './sprites.js';
 import {W,H,iso,gfx,txt,zone,post,next,panel,reset,ask,gameOver,reflow,tween,scope,chooseItem} from './scene.js';
 import {dpad} from './dpad.js';
 
-const S=36,OX=60,OY=100;
+const S=32,OX=70,OY=120;                 // 32 px cells = 8-px mini tiles at 4 screen px per art pixel
 const pr=(u,v,z=0)=>({x:OX+u*S,y:OY+v*S-z});
 const quad=(g,pts,c)=>{g.fillStyle(c);g.fillPoints(pts,true)};
 const PUSH={16:[-1,-1],32:[-1,0],64:[0,1],128:[-1,1],144:[1,-1],192:[1,0]};
+const cellTex=(g,kind,a,tint)=>{g.fillStyle(tint);g.fillRect(a.x,a.y,S,S);sprite(g,`mt-${kind}${(a.x/S+a.y/S*3)%4|0}`,a.x,a.y,{px:4,tint:shade(tint,1.08)})};
 function board(g,C){
   g.clear();
   for(let y=1;y<=11;y++)for(let x=1;x<=19;x++){
-    const u=x-1,v=y-1,k=cellKind(C.cell(x,y),C.E),a=pr(u,v),b=pr(u+1,v),c=pr(u+1,v+1),d=pr(u,v+1);
-    if(k==='land'){const h=8,up=p=>({x:p.x,y:p.y-h});quad(g,[d,c,up(c),up(d)],0x8a7340);quad(g,[up(a),up(b),up(c),up(d)],0xd9c58a);continue}
-    quad(g,[a,b,c,d],k==='goal'?0xf0e08a:(u+v)%2?0x3a79b8:0x3470ae);
+    const u=x-1,v=y-1,k=cellKind(C.cell(x,y),C.E),a=pr(u,v);
+    if(k==='land'){g.fillStyle(0x8a7340);g.fillRect(a.x,a.y+S-8,S,8);cellTex(g,'sand',{x:a.x,y:a.y-8},0xd9c58a);continue}
+    cellTex(g,k==='goal'?'sand':'water',a,k==='goal'?0xf0e08a:(u+v)%2?0x3a79b8:0x3470ae);
     const m=pr(u+.5,v+.5);
-    if(k==='rock'){g.fillStyle(0x000000,.25);g.fillEllipse(m.x,m.y+2,24,10);g.fillStyle(0x8d8f93);g.fillTriangle(m.x-11,m.y+2,m.x+11,m.y+2,m.x-1,m.y-18);g.fillStyle(0x6b6d71);g.fillTriangle(m.x+11,m.y+2,m.x-1,m.y-18,m.x+3,m.y+2)}
+    if(k==='rock')sprite(g,'rock',m.x,m.y+9,{px:2});
     else if(k==='sub'){g.fillStyle(0xd23a2e,.9);g.fillTriangle(m.x-9,m.y-8,m.x+9,m.y-8,m.x,m.y+8)}
-    else if(k==='current'){const p=PUSH[C.cell(x,y)];if(!p)continue;const dx=p[0]*S,dy=p[1]*S,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,L=13;
+    else if(k==='current'){const p=PUSH[C.cell(x,y)];if(!p)continue;const dx=p[0]*S,dy=p[1]*S,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,L=S*.45;
       g.lineStyle(3,0xffffff,.9);g.lineBetween(m.x-ux*L,m.y-uy*L,m.x+ux*L,m.y+uy*L);
       g.fillStyle(0xffffff,.9);g.fillTriangle(m.x+ux*(L+6),m.y+uy*(L+6),m.x+ux*L-uy*5,m.y+uy*L+ux*5,m.x+ux*L+uy*5,m.y+uy*L-ux*5)}}
 }
