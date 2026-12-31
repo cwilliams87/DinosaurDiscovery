@@ -19,6 +19,7 @@ const modern={...classic,id:'modern',scenes:{...classic.scenes,...wrapMap(isoVie
 const views={classic,modern};
 
 // ---- the switch: takes effect at once on a map prompt (it holds no puzzle state), otherwise at the next scene ----
+let crt=localStorage.getItem('dd.crt')==='1';
 let pending=false,mode=localStorage.getItem('dd.mode')==='modern'?'modern':'classic';
 const note=document.getElementById('note'),btns=[...document.querySelectorAll('#toggle button')];
 function paint(){btns.forEach(b=>b.classList.toggle('on',b.dataset.m===mode))}
@@ -45,7 +46,6 @@ const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('keys'))QUEUE.push(...h.get('keys').split(','));
 const ready={bbc:false,iso:false};
 const mark=k=>{ready[k]=true;if(ready.bbc&&ready.iso){display.init(game);start()}};
-let crt=localStorage.getItem('dd.crt')==='1';
 class BbcScene extends Phaser.Scene{
   constructor(){super('bbc')}
   create(){
