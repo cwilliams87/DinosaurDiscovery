@@ -44,6 +44,21 @@ def wall(g,r):
     for x in(1,5,9,13):put(g,x,1,185);put(g,x,14,185);put(g,x+1,3,250)
 for kind,fn in(('grass',grass),('dirt',dirt),('water',water),('plank',plank),('stone',stone),('wall',wall)):
     for v in range(4):tile(f'tile-{kind}{v}',fn,hash(kind)%999+v*17)
+# ---- set pieces: egg and crystal (grey-scale, tinted in game), lab keypad, signpost ----------------------------------------------------
+def egg():
+    c=Canvas(12,16,6,15)
+    for y,(a,b) in enumerate([(4,8),(3,9),(2,10),(1,11),(1,11),(0,12),(0,12),(0,12),(0,12),(0,12),(1,11),(1,11),(2,10),(3,9),(4,8)]):c.rect(a,y,b-a,1,'8')
+    c.rect(3,3,2,2,'W');c.px(2,5,'W');c.rect(8,9,3,4,'7');c.px(5,11,'7');c.px(4,7,'7');c.outline();return c
+meta['egg']=egg().save('egg');names.append('egg')
+def crystal():
+    c=Canvas(9,11,4,10)
+    for y,(a,b) in enumerate([(4,5),(3,6),(2,7),(1,8),(1,8),(1,8),(2,7),(2,7),(3,6),(3,6)]):c.rect(a,y,b-a,1,'8')
+    c.rect(3,2,1,5,'W');c.rect(5,4,2,4,'7');c.outline();return c
+meta['crystal']=crystal().save('crystal');names.append('crystal')
+c=Canvas(12,17,6,16);c.rect(0,0,12,17,'6');c.rect(1,1,10,15,'7');c.rect(2,2,8,3,'V')
+for i in range(6):c.rect(2+(i%2)*4,6+(i//2)*3,3,2,'G' if 'G' in __import__('pixlib').PAL else 'W')
+c.outline();meta['keypad']=c.save('keypad');names.append('keypad')
+c=Canvas(5,16,2,15);c.rect(1,3,3,13,'M');c.px(1,3,'y');c.rect(0,0,5,3,'M');c.rect(0,0,5,1,'y');c.rect(0,2,5,1,'m');c.outline();meta['signpost']=c.save('signpost');names.append('signpost')
 # ---- mini tiles (8x8) for the big boards: desert, swamp, sea. The game draws them at 2-4 screen px per art pixel -------------------
 def tile8(name,fn,seed):
     r=random.Random(seed);g=[[232]*8 for _ in range(8)]

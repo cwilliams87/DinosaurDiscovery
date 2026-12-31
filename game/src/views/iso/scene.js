@@ -5,9 +5,18 @@ import {CANCEL,G} from '../../core/state.js';
 import {ITEMS,BIT} from '../../data/items.js';
 import {drawIcon} from './art.js';
 import {setGrid} from './proj.js';
+const Graphics=Phaser.GameObjects.Graphics;
+// Pixel UI: every rounded rectangle in the modern view becomes a stepped, pixel-cornered one (3 px steps), so panels, buttons and chips
+// match the sprites. One patch on Graphics beats editing 30 call sites. shortcut: radius is only small vs large (1 or 2 steps).
+const stair=(x,y,w,h,r)=>{const s=3,n=r>=14?2:1,a=n*s,pts=n===2?[[a,0],[w-a,0],[w-a,s],[w-s,s],[w-s,2*s],[w,2*s],[w,h-2*s],[w-s,h-2*s],[w-s,h-s],[w-a,h-s],[w-a,h],[a,h],[a,h-s],[s,h-s],[s,h-2*s],[0,h-2*s],[0,2*s],[s,2*s],[s,s],[a,s]]
+    :[[s,0],[w-s,0],[w-s,s],[w,s],[w,h-s],[w-s,h-s],[w-s,h],[s,h],[s,h-s],[0,h-s],[0,s],[s,s]];
+  return pts.map(([px,py])=>({x:x+px,y:y+py}))};
+Graphics.prototype.fillRoundedRect=function(x,y,w,h,r=8){this.fillPoints(stair(x,y,w,h,r),true);return this};
+Graphics.prototype.strokeRoundedRect=function(x,y,w,h,r=8){this.strokePoints(stair(x,y,w,h,r),true);return this};
+
 import {beep} from '../bbc/engine.js';
 
-export const W=1280,H=720,FONT='"Segoe UI",Roboto,Arial,sans-serif';
+export const W=1280,H=720,FONT='"Dino Pixel","Segoe UI",Arial,sans-serif';
 export const iso={scene:null,objs:[],anyClick:false};
 export class IsoScene extends Phaser.Scene{
   constructor(){super({key:'iso',active:true})}
@@ -31,7 +40,9 @@ export function next(){
 const track=o=>{iso.objs.push(o);return o};
 export function reset(){iso.objs.forEach(o=>o.destroy());iso.objs=[];iso.scene.tweens.killAll();setGrid(48)}
 export const gfx=(depth=0,x=0,y=0)=>track(iso.scene.add.graphics({x,y})).setDepth(depth);
-export const txt=(x,y,s,o={})=>track(iso.scene.add.text(x,y,s,{fontFamily:FONT,fontSize:'20px',color:'#f4efe0',resolution:2,...o})).setDepth(o.depth??8000);
+// The pixel font's grid is em/10, so sizes snap to multiples of 5px (whole or half screen pixels per font pixel).
+const snap=f=>Math.max(10,Math.round(parseFloat(f)/5)*5)+'px';
+export const txt=(x,y,s,o={})=>track(iso.scene.add.text(x,y,s,{fontFamily:FONT,color:'#f4efe0',resolution:2,...o,fontSize:snap(o.fontSize??20)})).setDepth(o.depth??8000);
 export function zone(x,y,w,h,onDown,over,out){
   const z=track(iso.scene.add.zone(x,y,w,h)).setInteractive({useHandCursor:true});
   z.on('pointerdown',()=>onDown&&onDown());if(over)z.on('pointerover',over);if(out)z.on('pointerout',out);return z}
@@ -47,8 +58,9 @@ export const slotPos=(i,x0=0,y0=0,cols=7,size=58)=>({x:x0+(i%cols)*size+size/2,y
 export function inventory(x0,y0,{cols=7,size=58,label=true}={}){
   const g=gfx(7500);if(label)txt(x0,y0-34,'You are carrying:',{fontSize:'18px',color:'#c9d6b8'});
   for(let i=0;i<7;i++){const p=slotPos(i,x0,y0,cols,size),has=G.T&BIT(i);
-    g.fillStyle(0x000000,.35);g.fillRoundedRect(p.x-size/2+3,p.y-size/2+3,size-6,size-6,10);
-    g.lineStyle(2,has?0xd9b95a:0x4a5a48,1);g.strokeRoundedRect(p.x-size/2+3,p.y-size/2+3,size-6,size-6,10);
+    const a=p.x-size/2+3,b=p.y-size/2+3,n=size-6;
+    g.fillStyle(0x1b1420);g.fillRect(a,b,n,n);g.fillStyle(0x0b120e,.8);g.fillRect(a+4,b+4,n-8,n-8);       // outline, then a pixel frame around a dark well
+    g.fillStyle(has?0xd9b95a:0x4a5a48);g.fillRect(a+2,b+2,n-4,2);g.fillRect(a+2,b+2,2,n-4);g.fillStyle(has?0x8a6a2a:0x2c382c);g.fillRect(a+2,b+n-4,n-4,2);g.fillRect(a+n-4,b+2,2,n-4);
     if(has)drawIcon(g,i,p.x,p.y,1.25)}
 }
 // Objects created after scope() are destroyed by the returned function (for modal panels).

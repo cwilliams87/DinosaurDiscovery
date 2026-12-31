@@ -39,7 +39,11 @@ def side(step):
     c.rect(8,6,7,5,'S');c.rect(8,6,2,4,'G');c.px(13,8,'E');c.px(15,9,'N');c.rect(10,11,3,1,'s')
     c.rect(7,1,6,2,'H');c.rect(7,3,6,1,'h');c.rect(8,1,2,1,'T');c.rect(6,4,12,1,'H');c.rect(6,5,12,1,'h')
     c.shadow();c.outline();return c
-def librarian():
+def bob(c,k,xmax=W):                                                     # idle frame: everything above row k sinks one pixel (a breath)
+    for y in range(k,0,-1):
+        for x in range(xmax):c.g[y][x]=c.g[y-1][x]
+    for x in range(xmax):c.g[0][x]='.'
+def librarian(b=0):
     c=Canvas()
     for x in(6,10):c.rect(x,18,4,3,'P');c.rect(x-1 if x==6 else x,21,5,2,'O')
     c.rect(10,18,1,3,'p')
@@ -49,8 +53,9 @@ def librarian():
     c.rect(6,3,8,4,'G');c.rect(6,7,1,3,'G');c.rect(13,7,1,3,'G');c.rect(8,0,4,3,'G');c.px(8,0,'g')     # hair with a bun
     for x in(7,11):c.rect(x,8,2,2,'Z');c.rect(x,7,2,1,'E');c.rect(x,10,2,1,'E')
     c.px(9,8,'E');c.px(10,8,'E');c.px(7,8,'E');c.px(12,8,'E')
+    if b:bob(c,17)
     c.shadow();c.outline();return c
-def hermit():
+def hermit(b=0):
     c=Canvas()
     for y in range(11,23):                                               # robe widens towards the hem
         w=8+(y-11)//2;c.rect(10-w//2,y,w,1,'M');c.px(10-w//2+w-1,y,'m')
@@ -60,9 +65,10 @@ def hermit():
     c.rect(7,10,6,5,'W');c.rect(8,14,4,1,'w');c.rect(7,13,1,1,'w')                                      # beard
     c.px(8,8,'E');c.px(11,8,'E');c.px(9,9,'N');c.px(10,9,'N')
     c.rect(17,1,2,22,'t');c.rect(17,1,1,22,'T');c.rect(16,0,4,3,'t');c.px(16,0,'T')                     # staff with a knob
+    if b:bob(c,15,16)                                                    # the staff stays planted
     c.shadow();c.outline();return c
 OUT={}
 for st in(0,1,2):
     OUT[f'explorer-d{st}']=front_back(st,False);OUT[f'explorer-u{st}']=front_back(st,True);OUT[f'explorer-s{st}']=side(st)
-OUT['librarian']=librarian();OUT['hermit']=hermit()
+OUT['librarian']=librarian();OUT['hermit']=hermit();OUT['librarian-i1']=librarian(1);OUT['hermit-i1']=hermit(1)
 register({k:v.save(k) for k,v in OUT.items()});preview(OUT,'people-preview.png');print(len(OUT),'sprites')

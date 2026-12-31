@@ -18,4 +18,4 @@ export function drawRoom(OX,OY,{N=8,floor=[0xb98a5a,0xa97b4d],wall=[0x8a6038,0x7
   const k=proj(7.05,0,48);wr.fillStyle(0xe0b020);wr.fillRect(k.x-3,k.y-3,6,6);
 }
 // A plank shelf with end posts; z lifts it for a second tier.
-export function shelf(OX,OY,x,y,w,d,z=0){const g=gfx(x+y+w+d,OX,OY);slab(g,x,y,.14,d,34,0x5a3a1c,z);slab(g,x+w-.14,y,.14,d,34,0x5a3a1c,z);slab(g,x,y,w,d,6,0x7a5430,z+34)}
+export function shelf(OX,OY,x,y,w,d,z=0){const g=gfx(x+y+w+d,OX,OY);slab(g,x,y,.14,d,34,0x5a3a1c,z,'plank');slab(g,x+w-.14,y,.14,d,34,0x5a3a1c,z,'plank');slab(g,x,y,w,d,6,0x7a5430,z+34,'plank')}

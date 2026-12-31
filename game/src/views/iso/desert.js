@@ -19,8 +19,9 @@ function terrain(g,D,near){                          // static: redrawn only whe
   for(const[tx,ty]of TRACKS)for(let x=0;x<3;x++)mt(g,'marsh',x,ty,0x4a8a3a)}
 function field(g,D){
   g.clear();const near=D.near();
-  g.lineStyle(3,0x2f7a55);g.beginPath();D.trail.forEach(([x,y],i)=>{const p=pr(x+.5,y+.5);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.strokePath();
-  if(near){const p=pr(D.tx+.5,D.ty+.5);g.fillStyle(0x555555);g.fillRoundedRect(p.x-5,p.y-20,10,22,3);g.fillRect(p.x-8,p.y-2,16,4)}}
+  D.trail.forEach(([x,y],i)=>{const p=pr(x+.5,y+.5),q=i&&pr(D.trail[i-1][0]+.5,D.trail[i-1][1]+.5);   // dotted trail: a dot per cell and one halfway back
+    if(i)sprite(g,'trail-dot',(p.x+q.x)/2,(p.y+q.y)/2,{px:2});sprite(g,'trail-dot',p.x,p.y,{px:2})});
+  if(near){const p=pr(D.tx+.5,D.ty+.5);sprite(g,'tomb',p.x,p.y+2,{px:2})}}
 function build(D){
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const gT=gfx(-1000),g=gfx(-900),pl=gfx(100);explorer(pl);pl.setScale(1/3);let lastNear=null;

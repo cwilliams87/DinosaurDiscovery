@@ -2,25 +2,24 @@ import {see} from '../../core/state.js';
 import {session} from '../../core/session.js';
 import {createHangman} from '../../core/puzzles.js';
 import {good,beep} from '../bbc/engine.js';
-import {tile,proj,poly,S,setGrid} from './proj.js';
+import {tile,proj,S,setGrid} from './proj.js';
+import {sprite} from './sprites.js';
 import {explorer,rock} from './art.js';
 import {W,H,iso,gfx,txt,panel,next,post,zone,reset,ask,scope,buzz} from './scene.js';
 
 const OX=150,OY=130,N=8,PIT=0xd9a84f,SINK=6;            // SINK = pixels per lost life
 let C;                                                  // the explorer's feet at the pit's middle line (set in scene())
 
-function ripples(g){for(let r=1;r<=3;r++){g.lineStyle(2,0xb98a38,.7);g.strokeEllipse(proj(4,4).x,proj(4,4).y,r*1.3*S,r*.9*S)}}
 function scene(){
   reset();setGrid(64);C={x:OX+proj(4,4).x,y:OY+proj(4,4).y};const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const g=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(g,x,y,(x+y)%2?0xe0c88a:0xd6bc7c,0x8a7a4a);
   for(const[x,y]of[[.5,.5],[1.5,6.5],[6.5,.6],[7,5.5],[.6,3]]){const r=gfx(x+y+1,OX,OY);rock(r,x+.5,y+.5,0x9a9488)}
-  // The quicksand is one flat diamond (3x3 tiles). Its lower half is drawn again over the explorer, so a sinking
+  // The quicksand is one pixel sprite (3x3 cells). Its lower half (qs-cover) is drawn again over the explorer, so a sinking
   // explorer disappears below the surface line.
-  const top=proj(2.5,2.5),right=proj(5.5,2.5),bottom=proj(5.5,5.5),left=proj(2.5,5.5);
-  const pit=gfx(-900,OX,OY);poly(pit,[top,right,bottom,left],PIT);pit.lineStyle(3,0x8a6a2a);pit.strokePoints([top,right,bottom,left],true);ripples(pit);
+  const L=proj(2.5,2.5),pit=gfx(-900,OX,OY);sprite(pit,'qs-pit',L.x-4,L.y-4);
   const pl=gfx(9,C.x,C.y);explorer(pl);
-  const cover=gfx(10,OX,OY);const mid=proj(4,4);poly(cover,[{x:left.x,y:mid.y},{x:right.x,y:mid.y},bottom,left],PIT);ripples(cover);cover.lineStyle(3,0x8a6a2a);cover.strokePoints([{x:right.x,y:mid.y},bottom,left,{x:left.x,y:mid.y}],false);
+  const cover=gfx(10,OX,OY);sprite(cover,'qs-cover',L.x-4,L.y+24*4);
   txt(30,24,'You have fallen into quicksand.',{fontSize:'30px',color:'#f3d77a'});
   return{pl,sink:lives=>iso.scene.tweens.add({targets:pl,y:C.y+(12-lives)*SINK,duration:350,ease:'Sine.easeOut'})};
 }
@@ -40,7 +39,7 @@ async function play(S){
   txt(x+28,y+ph-72,'Lives \u2014 each wrong letter sinks you further',{fontSize:'16px',color:'#c9d6b8',depth:D+2});
   const draw=()=>{kg.clear();lg.clear();
     KEYS.split('').forEach((c,i)=>{const kx=x+28+(i%cols)*kw,ky=y+272+Math.floor(i/cols)*58-25;
-      kg.fillStyle(!h.tried.has(c)?0x2b3a52:h.got.has(c)?0x2f7a55:0x7a2f2f);kg.fillRoundedRect(kx+3,ky,kw-6,50,8)});
+      sprite(kg,'ws-cell',kx+kw/2-26,ky,{tint:!h.tried.has(c)?0x3a5070:h.got.has(c)?0x3fa070:0xa04040})});
     for(let i=0;i<12;i++){lg.fillStyle(i<h.lives?0xe9d9a8:0x5a2020);lg.fillCircle(x+38+i*34,y+ph-36,10)}
     [...h.word].forEach((c,i)=>slots[i].setText(h.got.has(c)?c:'*'))};
   draw();if(h.lives<12)S.sink(h.lives);

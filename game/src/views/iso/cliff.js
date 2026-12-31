@@ -14,7 +14,7 @@ function scene(top){
   reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const g=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(g,x,y,(x+y)%2?0x7fb35a:0x73a751,0x203018);
-  const c=gfx(4+8+1,OX,OY);slab(c,0,0,4,N,CH,0x9a7a52);                                 // the cliff: plateau on x<4, face looks towards +x
+  const c=gfx(4+8+1,OX,OY);slab(c,0,0,4,N,CH,0x9a7a52,0,'stone');                                 // the cliff: plateau on x<4, face looks towards +x
   c.lineStyle(2,0x000000,.18);for(let k=1;k<6;k++){const a=proj(4,0,CH*k/6),b=proj(4,N,CH*k/6);c.lineBetween(a.x,a.y,b.x,b.y)}
   const t1=gfx(30,OX+proj(3.2,2.2,CH).x,OY+proj(3.2,2.2,CH).y);tree(t1,0,0,0x3f8f3f);
   const t2=gfx(9,OX,OY);tree(t2,6.5,1.2);tree(t2,6.8,6.8,0x347a37);tree(t2,5.6,7.2);

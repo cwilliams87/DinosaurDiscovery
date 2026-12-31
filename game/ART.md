@@ -10,7 +10,7 @@ Written with the `create-game-assets` workflow. Every sprite is placed pixel by 
 ## Visual system
 - One shared palette (`PAL` in `tools/pixlib.py`, about 60 colours): warm browns and sand, a four-step green, SNES-style blues, one red and one yellow-orange accent, greys.
 - Hard 1-px near-black outline (`#1b1420`) added automatically around every sprite, flat two- or three-tone shading, light from the top left, a soft ground shadow; no gradients, no anti-aliasing.
-- Floors and room walls are tileable 16x16 grey-scale textures (grass, dirt/sand, water, planks, stone, wall planks) that the game tints with each scene's colour, plus three flower sprites on grass; buildings are one pixel sprite per kind and footprint (roof from above, front wall below). The desert, swamp and sea boards use 8x8 mini tiles (sand, water, rock, marsh; 2-4 screen px per art pixel) and the swamp has pixel hedge pieces; the tunnel's rock, floor and back wall are tiled with the same mini tiles wherever a whole tile fits (the ragged edges stay flat colour). Mine walls (stone-tile tops, brick courses on the front) and room frames (rock mini tiles) are textured too. Still drawn in code: shelves and furniture blocks.
+- Floors and room walls are tileable 16x16 grey-scale textures (grass, dirt/sand, water, planks, stone, wall planks) that the game tints with each scene's colour, plus three flower sprites on grass; buildings are one pixel sprite per kind and footprint (roof from above, front wall below). The desert, swamp and sea boards use 8x8 mini tiles (sand, water, rock, marsh; 2-4 screen px per art pixel) and the swamp has pixel hedge pieces; the tunnel's rock, floor and back wall are tiled with the same mini tiles wherever a whole tile fits (the ragged edges stay flat colour). Mine walls (stone-tile tops, brick courses on the front) and room frames (rock mini tiles) are textured too. Furniture slabs have textured tops and plank/brick fronts. Still drawn in code: shapes with no sprite equivalent (panel fills, the torch glow, the lab/forest vines, the CRT).
 - Exclusions: no text in sprites, no baked backgrounds.
 
 ## Pipeline
@@ -19,7 +19,10 @@ Written with the `create-game-assets` workflow. Every sprite is placed pixel by 
 ## Walk cycle
 `sprites.js` watches a walker's position: moving more than ~0.4 px a frame plays the stride (stand, step, stand, step at 110 ms) facing the dominant direction, and it stands again 240 ms after it stops. Scenes that scroll the world around a fixed player (the mine) call `pl.walkDir(dx,dy)` instead.
 
-## Manifest (82 sprites)
+## Manifest (114 sprites)
+- Set pieces and puzzles (`make-setpieces.py`, `make-puzzle.py`): lab window/lamp/switch/top/pad, chips, lock boxes, submarine, 8 current arrows, tomb, trail dot, quicksand pit and cover, word-search cell; plus egg, crystal, keypad, signpost (`make-world.py`).
+- Idle bob frames librarian-i1 and hermit-i1 (`make-people.py`).
+- Font: `tools/make-font.py` builds public/fonts/pixel.ttf ("Dino Pixel", 5x7, text sizes snap to multiples of 5 px); panels, buttons and chips get stepped pixel corners from one patch in scene.js.
 - Mini tiles: mt-sand/water/rock/marsh x4, hedge-h, hedge-v.
 - World (`make-world.py`): tile-grass/dirt/water/plank/stone/wall x4 variants each, flower-w/y/r, and buildings bld-shed-2x2, bld-museum-2x2, bld-mine-2x2, bld-mine-3x2_4, bld-hut-2x2, bld-lab-3x2_4, bld-wreck-2_2x2_2.
 - People (`make-people.py`): explorer x9 frames (facing down, up and right x standing / two strides; left is the right frame mirrored), librarian, hermit.

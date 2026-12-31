@@ -2,6 +2,7 @@ import {G} from '../../core/state.js';
 import {mulberry} from '../../core/rules.js';
 import {MOVES,INTO,DIRNAME,NODEXY} from '../../data/world.js';
 import {proj,tile,slab,S,setGrid} from './proj.js';
+import {sprite} from './sprites.js';
 import {explorer,tree,rock,building} from './art.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,bar,inventory,tween} from './scene.js';
 import {renderMap,mapCanvas} from '../bbc/map.js';
@@ -41,7 +42,7 @@ export async function askDirection(){
     const p=proj(b[0]+b[2]/2,b[1]+b[3]/2,125*U);txt(OX+p.x,OY+p.y,'The '+into[0].toUpperCase()+into.slice(1),{fontSize:'20px',backgroundColor:'#000000aa',padding:{x:8,y:3}}).setOrigin(.5)}
   // signposts + click targets along each arm
   for(const d of arms){const[dx,dy]=ARM[d],e=proj(C+.5+dx*C,C+.5+dy*C),s=gfx(C+dx*C+C+dy*C+2,OX,OY);
-    s.fillStyle(0x6b4a2a);s.fillRect(e.x-3,e.y-44*U,6,44*U);
+    sprite(s,'signpost',e.x,e.y);
     txt(OX+e.x,OY+e.y-62*U,SIGNS[d],{fontSize:'20px',color:'#fff3d0',backgroundColor:'#7a4e24',padding:{x:10,y:4}}).setOrigin(.5);
     for(let k=1;k<=C;k++){const p=proj(C+.5+dx*k,C+.5+dy*k);zone(OX+p.x,OY+p.y,S*1.8,S*.96,()=>post({dir:d}))}}
   if(b){const p=proj(C+3.5,C+3.5);zone(OX+p.x,OY+p.y-26,200,160,()=>post({dir:'I'}))}

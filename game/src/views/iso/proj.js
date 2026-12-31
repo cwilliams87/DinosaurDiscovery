@@ -27,8 +27,11 @@ export function slab(g,x,y,w,d,h,col,z=0,tex){
   const t=proj(x,y,z+h),f=proj(x,y+d,z+h);
   g.fillStyle(shade(col,.7));g.fillRect(f.x,f.y,w*S,h);
   g.fillStyle(col);g.fillRect(t.x,t.y,w*S,d*S);
-  if(tex){                                                                                       // pixel top (whole 1x1 cells only) and brick courses on the front
-    for(let i=0;i<w;i++)for(let j=0;j<d;j++)sprite(g,`tile-${tex}${(Math.floor(x+i)+Math.floor(y+j)*3)&3}`,t.x+i*S,t.y+j*S,{tint:shade(col,1.08)});
-    const R=PX*4;g.fillStyle(shade(col,.5));for(let r=0,k=0;r<h-1;r+=R,k++){g.fillRect(f.x,f.y+r,w*S,PX);for(let c=(k%2)*R;c<w*S;c+=R*2)g.fillRect(f.x+c,f.y+r,PX,R)}}
+  if(tex){                                                                                       // pixel top (whole cells; small tops get speckles) and brick courses / wood grain on the front
+    const tn=tex==='plank'?'plank':tex;for(let i=0;i<Math.floor(w);i++)for(let j=0;j<Math.floor(d);j++)sprite(g,`tile-${tn}${(Math.floor(x+i)+Math.floor(y+j)*3)&3}`,t.x+i*S,t.y+j*S,{tint:shade(col,1.08)});
+    if(w<1||d<1){g.fillStyle(shade(col,.85));for(let k=0;k<Math.ceil(w*d*6);k++){const h1=hash(Math.round(x*9)+k,Math.round(y*9)+k*3,5);g.fillRect(t.x+(h1%Math.max(1,Math.floor(w*S/PX)))*PX,t.y+((h1>>6)%Math.max(1,Math.floor(d*S/PX)))*PX,PX,PX)}}
+    g.fillStyle(shade(col,.5));const R=PX*4;
+    if(tex==='plank')for(let c=R;c<w*S-PX;c+=R)g.fillRect(f.x+c,f.y+PX,PX,h-PX*2);
+    else for(let r=0,k=0;r<h-1;r+=R,k++){g.fillRect(f.x,f.y+r,w*S,PX);for(let c=(k%2)*R;c<w*S;c+=R*2)g.fillRect(f.x+c,f.y+r,PX,R)}}
   g.fillStyle(shade(col,1.15));g.fillRect(t.x,t.y,w*S,PX);
   g.lineStyle(PX,OUT,.85);g.strokeRect(t.x,t.y,w*S,d*S+h)}

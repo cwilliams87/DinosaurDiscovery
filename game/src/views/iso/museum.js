@@ -57,7 +57,7 @@ export async function museum(){
     txt(OX+hp.x,OY+hp.y,'JULY',{fontSize:'13px',color:'#fff',fontStyle:'bold',depth:-790}).setOrigin(.5);
     txt(OX+cp.x,OY+cp.y,String(PAR.day),{fontSize:'26px',color:'#b02a20',fontStyle:'bold',depth:-790}).setOrigin(.5);
     const lib=gfx(400,OX+proj(6.3,3.2).x,OY+proj(6.3,3.2).y);explorer(lib,{coat:0x6a4a8c,hat:false,glasses:true});
-    const desk=gfx(6.3+3.2+3,OX,OY);slab(desk,5.5,3.3,1.6,.9,38,0x7a5430);
+    const desk=gfx(6.3+3.2+3,OX,OY);slab(desk,5.5,3.3,1.6,.9,38,0x7a5430,0,'plank');
     txt(30,24,'You are in the museum.',{fontSize:'30px',color:'#f3d77a'});
     txt(30,66,'The librarian shows you a catalogue of useful books.',{fontSize:'19px',color:'#c9d6b8'});
     // catalogue list

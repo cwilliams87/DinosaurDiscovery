@@ -1,4 +1,5 @@
 import {createWordSearch} from '../../core/puzzles.js';
+import {sprite} from './sprites.js';
 import {session} from '../../core/session.js';
 import {W,H,gfx,txt,zone,panel,next,post,reset,say,bar} from './scene.js';
 
@@ -17,7 +18,7 @@ export async function wordSearch(){
   const list=ws.order.map((w,i)=>txt(800,GY+i*52,w,{fontSize:'24px',depth:14}));
   const render=()=>{cells.clear();
     for(let r=0;r<8;r++)for(let c=0;c<8;c++){const seen=ws.seen.has(r*8+c);
-      cells.fillStyle(seen?0x4fb3a0:0x6d5a3c);cells.fillRoundedRect(GX+c*C,GY+r*C,C-6,C-6,8);
+      sprite(cells,'ws-cell',GX+c*C,GY+r*C,{tint:seen?0x5fd0b8:0x8a7248});
       letters[r*8+c].setColor(seen?'#10241f':'#f1e6c8')}
     cells.lineStyle(4,0xffd34d);cells.strokeRoundedRect(GX+ws.c*C-2,GY+ws.r*C-2,C-2,C-2,10);
     ws.order.forEach((w,i)=>{const d=ws.wordDone(w);list[i].setText((d?'\u2713 ':'   ')+w).setColor(d?'#7fe0c8':'#f1e6c8')})};

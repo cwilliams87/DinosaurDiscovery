@@ -14,7 +14,7 @@ const HUD=[935,175];
 
 function furniture(){
   shelf(OX,OY,.5,.05,5.0,.7);shelf(OX,OY,.05,.9,.7,6.2);
-  const c=gfx(6.4+5.6+1.2+1.2,OX,OY);slab(c,6.4,5.6,1.2,1.2,46,0x9a7240);slab(c,5.3,6.6,.8,.8,30,0x8a6236);
+  const c=gfx(6.4+5.6+1.2+1.2,OX,OY);slab(c,6.4,5.6,1.2,1.2,46,0x9a7240,0,'plank');slab(c,5.3,6.6,.8,.8,30,0x8a6236,0,'plank');
   const b=gfx(5,OX,OY);b.fillStyle(0x000000,.25);b.fillEllipse(proj(4.5,4.5).x,proj(4.5,4.5).y+2,300,130);
 }
 const itemPos=i=>{const p=proj(SLOT[i][0],SLOT[i][1],34+18);return{x:OX+p.x,y:OY+p.y}};

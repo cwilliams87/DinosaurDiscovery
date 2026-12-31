@@ -22,10 +22,9 @@ function board(g,C){
     cellTex(g,k==='goal'?'sand':'water',a,k==='goal'?0xf0e08a:(u+v)%2?0x3a79b8:0x3470ae);
     const m=pr(u+.5,v+.5);
     if(k==='rock')sprite(g,'rock',m.x,m.y+9,{px:2});
-    else if(k==='sub'){g.fillStyle(0xd23a2e,.9);g.fillTriangle(m.x-9,m.y-8,m.x+9,m.y-8,m.x,m.y+8)}
-    else if(k==='current'){const p=PUSH[C.cell(x,y)];if(!p)continue;const dx=p[0]*S,dy=p[1]*S,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,L=S*.45;
-      g.lineStyle(3,0xffffff,.9);g.lineBetween(m.x-ux*L,m.y-uy*L,m.x+ux*L,m.y+uy*L);
-      g.fillStyle(0xffffff,.9);g.fillTriangle(m.x+ux*(L+6),m.y+uy*(L+6),m.x+ux*L-uy*5,m.y+uy*L+ux*5,m.x+ux*L+uy*5,m.y+uy*L-ux*5)}}
+    else if(k==='sub')sprite(g,'sub',m.x,m.y,{px:2});
+    else if(k==='current'){const p=PUSH[C.cell(x,y)];if(!p)continue;sprite(g,'arrow-'+(p[1]<0?'n':p[1]>0?'s':'')+(p[0]<0?'w':p[0]>0?'e':''),m.x,m.y,{px:2})}
+  }
 }
 function timePanel(){
   return (async()=>{

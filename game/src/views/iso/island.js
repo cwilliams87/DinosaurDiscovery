@@ -5,6 +5,7 @@ import {LAB_MSG} from '../../data/text.js';
 import {COLNAME} from '../../data/items.js';
 import {good,beep,sleep} from '../bbc/engine.js';
 import {tile,slab,proj,poly,setGrid} from './proj.js';
+import {sprite} from './sprites.js';
 import {explorer,building,palm,rowboat,babyDino} from './art.js';
 import {drawRoom} from './room.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,ask,gameOver,reflow,tween,scope} from './scene.js';
@@ -17,7 +18,7 @@ function outside(){
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(g,x,y,y>5.5||x<.5?((x+y)%2?0x3a79b8:0x3470ae):((x+y)%2?0xe6d59a:0xdac98c),0x8a7a4a);
   for(const[x,y]of[[.8,.6],[6.6,.8],[7.2,3.2],[.6,3.6],[6.8,5.2]]){const p=gfx(x+y+1,OX,OY);palm(p,x+.5,y+.5)}
   const lab=gfx(3+.8+3+2.4,OX,OY);building(lab,'lab',3,.8,3,2.4);
-  const door=proj(4.5,3.2,0),kp=gfx(20,OX+door.x+40,OY+door.y-40);kp.setScale(4/3);kp.fillStyle(0x2a2f36);kp.fillRoundedRect(-9,-14,18,28,3);kp.fillStyle(0x58e08a);for(let i=0;i<6;i++)kp.fillRect(-5+(i%2)*6,-10+Math.floor(i/2)*8,4,4);
+  const door=proj(4.5,3.2,0),kp=gfx(20,OX+door.x+40,OY+door.y-40);kp.setScale(4/3);sprite(kp,'keypad',0,14);
   zone(OX+door.x,OY+door.y-26,92,92,()=>post({opt:'T'}));
   const bp=proj(1.4,6.3),boat=gfx(25,OX+bp.x,OY+bp.y);rowboat(boat);zone(OX+bp.x,OY+bp.y,170,66,()=>post({opt:'R'}));
   const p=proj(3.4,4.8),pl=gfx(30,OX+p.x,OY+p.y);explorer(pl);
@@ -37,7 +38,7 @@ async function lockPanel(){
   const bx=x+28,by=y+322;wg.fillStyle(0x2f7a55);wg.fillRoundedRect(bx,by,w-56,50,10);
   txt(bx+(w-56)/2,by+25,'Try the door',{fontSize:'22px',depth:D+3}).setOrigin(.5);zone(bx+(w-56)/2,by+25,w-56,50,()=>post({done:1}));
   const draw=()=>{wg.clear();wg.fillStyle(0x2f7a55);wg.fillRoundedRect(bx,by,w-56,50,10);
-    [0,1,2].forEach(i=>{const cx=x+90+i*135;wg.fillStyle(0xb02a2a);wg.fillRoundedRect(cx-45,y+165,90,80,10);wg.lineStyle(3,i===p?0xffffff:0x6b7f9e);wg.strokeRoundedRect(cx-47,y+163,94,84,10);letters[i].setText(String.fromCharCode(64+L[i]))})};
+    [0,1,2].forEach(i=>{const cx=x+90+i*135;sprite(wg,i===p?'lock-box-sel':'lock-box',cx,y+205,{px:3});letters[i].setText(String.fromCharCode(64+L[i]))})};
   draw();
   try{for(;;){const ev=await next();
     if(ev.step){p=ev.step[0];L[p]=stepLetter(L[p],ev.step[1]);beep(300,20)}
@@ -68,16 +69,17 @@ async function tempPanel(lab){
 function interior(lab,st){
   reset();bg();drawRoom(IOX,IOY,{floor:[0xdfe4e8,0xcfd6dc],wall:[0x9fb2c6,0x8aa0b7],win:false,kind:'stone'});
   const x=3,y=1.7,w=2,d=1.5,h=100,m=gfx(x+y+w+d,IOX,IOY);
-  slab(m,x,y,w,d,h,0xe9eef3);
-  poly(m,[proj(x+.2,y+d,20),proj(x+w-.2,y+d,20),proj(x+w-.2,y+d,h-16),proj(x+.2,y+d,h-16)],0x8fd0e6,.8);
-  const ec=proj(x+w/2,y+d,26);m.fillStyle(0x6b6b78);m.fillEllipse(ec.x,ec.y,70,16);
-  if(st.egg){m.fillStyle(COLS[st.egg]);m.fillEllipse(ec.x,ec.y-26,34,46)}
+  slab(m,x,y,w,d,h,0xe9eef3,0,'stone');
+  const wn=proj(x+w/2,y+d,52);sprite(m,'lab-window',wn.x,wn.y);
+  const ec=proj(x+w/2,y+d,26);sprite(m,'lab-pad',ec.x,ec.y);
+  if(st.egg)sprite(m,'egg',ec.x,ec.y-6,{tint:COLS[st.egg]})
   const lamp=proj(x+w,y+d/2,74),sw=proj(x+w,y+d/2,40);
-  m.fillStyle(st.lit?0x58e08a:0xb02a2a);m.fillCircle(lamp.x,lamp.y,9);m.fillStyle(0x333a44);m.fillRoundedRect(sw.x-10,sw.y-7,20,14,3);
-  const top=proj(x+w/2,y+d/2,h);m.fillStyle(0x333a44);m.fillEllipse(top.x,top.y,64,30);
-  const tray=gfx(5.8+4.4+1.8,IOX,IOY);slab(tray,5.8,4.4,.9,.9,38,0x7a5430);
-  const tp=proj(6.25,4.85,38);if(st.cry)for(const[dx,dy]of[[-8,-2],[6,-6],[0,6]]){tray.fillStyle(COLS[st.cry]);tray.fillTriangle(tp.x+dx,tp.y+dy-12,tp.x+dx-7,tp.y+dy,tp.x+dx+7,tp.y+dy);tray.fillTriangle(tp.x+dx,tp.y+dy+8,tp.x+dx-7,tp.y+dy,tp.x+dx+7,tp.y+dy)}
-  const label=(p,s,dy=-52)=>txt(IOX+p.x,IOY+p.y+dy,s,{fontSize:'15px',color:'#26323f',backgroundColor:'#ffffffcc',padding:{x:6,y:2}}).setOrigin(.5);
+  sprite(m,st.lit?'lab-lamp-on':'lab-lamp-off',lamp.x,lamp.y);sprite(m,'lab-switch',sw.x,sw.y);
+  const top=proj(x+w/2,y+d/2,h);sprite(m,'lab-top',top.x,top.y);
+  const tray=gfx(5.8+4.4+1.8,IOX,IOY);slab(tray,5.8,4.4,.9,.9,38,0x7a5430,0,'plank');
+  const tp=proj(6.25,4.85,38);if(st.cry)for(const[dx,dy]of[[-8,-2],[6,-6],[0,6]])sprite(tray,'crystal',tp.x+dx,tp.y+dy+8,{tint:COLS[st.cry]});
+  const label=(p,s,dy=-52)=>{const t=txt(IOX+p.x,IOY+p.y+dy,s,{fontSize:'15px',color:'#26323f',depth:8000}).setOrigin(.5),n=Math.ceil((t.width+12)/3),c=gfx(7999,t.x,t.y);   // chip: caps + stretched middle, 3 px per art pixel
+    const x0=-(n+6)*1.5,y0=-14;sprite(c,'chip-l',x0,y0,{px:3});for(let i=0;i<n;i++)sprite(c,'chip-m',x0+9+i*3,y0,{px:3});sprite(c,'chip-r',x0+9+n*3,y0,{px:3});return t};
   label(top,`TEMPERATURE ${lab.temp}\u00B0C`,-26);label(ec,'EGG',-74);label(tp,'CRYSTALS',40);label(sw,'SWITCH',30);
   const hot=(p,dy,key,wd=90,ht=70)=>zone(IOX+p.x,IOY+p.y+dy,wd,ht,()=>post({opt:key}));
   hot(ec,-26,'P');hot(tp,-14,'I',90,80);hot(top,0,'A',90,50);hot(sw,0,'S',50,40);
