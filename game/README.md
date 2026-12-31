@@ -14,7 +14,7 @@ Run: `npm install`, then `npm run dev` (or `npm run build` and serve `dist/`). T
 src/data/    game content shared by every view: items, word lists, map graph (MOVES/REVEAL), sea grid, hermit/museum/lab text
 src/core/    rules.js (tides, items, lab), puzzles.js (pure generators), state.js (G, saves), loop.js (view-independent game flow)
 src/views/bbc/   the classic look: 640x512 canvas, 40x32 text cells, MODE 1 palette; one file per scene in scenes/
-src/views/iso/   the modern look: 1280x720 top-down 16-bit scenes in the style of A Link to the Past / Harvest Moon (pixel sprites in `public/sprites`, made from `art-src` by `tools/pixelize.mjs`, see `art-src/ART.md`; floors, walls and buildings are drawn in code); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
+src/views/iso/   the modern look: 1280x720 top-down 16-bit scenes in the style of A Link to the Past / Harvest Moon (pixel sprites in `public/sprites`, drawn pixel by pixel by `tools/make-people.py` and `tools/make-props.py`, see `ART.md`; floors, walls and buildings are drawn in code); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
 src/views/display.js   which renderer is on screen (resizes the canvas, fades between them)
 src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the active view
 ```
