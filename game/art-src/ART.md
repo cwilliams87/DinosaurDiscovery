@@ -15,8 +15,9 @@ Written with the `create-game-assets` workflow, scaled to hand-authored vector s
 
 ## Pipeline
 1. `art-src/*.svg` are the vector sources (made by `tools/make-sprites.py`, or edit them by hand).
-2. `node tools/pixelize.mjs` renders each at a small size (people ~24 px tall, trees ~35 px), snaps colours to the palette, adds the outline and a soft ground shadow, and writes `public/sprites/*.png` and `src/views/iso/spritemeta.js`. It needs `playwright-core` and Edge or Chrome, only to rasterise the SVG.
-3. `src/views/iso/sprites.js` loads the PNGs and attaches each to the art object a scene already draws; if one is missing the old vector drawing is used.
+2. The people (explorer x9 frames, librarian, hermit) are hand-placed pixel by pixel in `tools/make-people.py`; the props go through the converter below, which must run first.
+3. `node tools/pixelize.mjs` renders each at a small size (people ~24 px tall, trees ~35 px), snaps colours to the palette, adds the outline and a soft ground shadow, and writes `public/sprites/*.png` and `src/views/iso/spritemeta.js`. It needs `playwright-core` and Edge or Chrome, only to rasterise the SVG.
+4. `src/views/iso/sprites.js` loads the PNGs and attaches each to the art object a scene already draws; if one is missing the old vector drawing is used.
 
 ## Walk cycle
 `sprites.js` watches a walker's position: moving more than ~0.4 px a frame plays the stride (stand, step, stand, step at 110 ms) facing the dominant direction, and it stands again 240 ms after it stops. Scenes that scroll the world around a fixed player (the mine) call `pl.walkDir(dx,dy)` instead.
@@ -25,7 +26,7 @@ Written with the `create-game-assets` workflow, scaled to hand-authored vector s
 explorer (9 frames: facing down, up and right x standing / two stride frames; left is the right frame mirrored), librarian, hermit, snake-green/teal/brown, tree, palm, rock, campfire, rowboat, wreckhull, chest, chest-open, chart, babydino, and seven tool icons (compass, torch, rope, keys, watch, axe, bag; shown at 2x or 3x).
 
 ## Provenance
-Original art made for this project by Claude (Anthropic) as SVG code, pixelised by `tools/pixelize.mjs`. Nothing was traced, downloaded or produced by an image-generation model, so no third-party licence applies and there is no AI-image disclosure for these files.
+Original art made for this project by Claude (Anthropic): the people are placed pixel by pixel in `tools/make-people.py`; the props are SVG code pixelised by `tools/pixelize.mjs`. Nothing was traced, downloaded or produced by an image-generation model, so no third-party licence applies and there is no AI-image disclosure for these files.
 
 ## Checked / not checked
 - Checked: contact sheet of all 23 at 4x; every scene in game at 1280x720.

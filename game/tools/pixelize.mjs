@@ -1,16 +1,17 @@
 // Turns art-src/*.svg into SNES-style pixel sprites: renders each SVG small, snaps colours to one shared 16-bit-ish palette,
 // adds a 1-px dark outline and a dither-free ground shadow, and writes public/sprites/*.png + src/views/iso/spritemeta.js.
+// The people (explorer, librarian, hermit) are hand-placed pixels from tools/make-people.py, which must run after this script.
 // Needs playwright-core and Edge/Chrome (it only uses the browser to rasterise SVG). Run from game/: node tools/pixelize.mjs
 import {chromium} from 'playwright-core';
 import fs from 'node:fs';import path from 'node:path';
 const SRC='art-src',OUT='public/sprites',META='src/views/iso/spritemeta.js';
-const K={default:.3,icon:.5,snake:.26,wreckhull:.26,chart:.4,babydino:.4,hermit:.34};                       // SVG px -> art px
+const SKIP=/^(explorer|librarian|hermit)/,K={default:.3,icon:.5,snake:.26,wreckhull:.26,chart:.4,babydino:.4,hermit:.34};                       // SVG px -> art px
 const PAL=[0x1b1420,0x3a2a1e,0x5a3c20,0x7a5230,0xa37a45,0xc9a06a,0xe8d9a0,0xcdb572,0xf2cba0,0xd9a070,
  0x1f4a2a,0x2f7a3a,0x4aa04a,0x7ccf5a,0xa8e07a,0x2d4a7a,0x4f70a8,0x7fb0e0,0xcfe8ff,0x8a2a22,0xc23a2e,0xe8624a,
  0xe0b020,0xffe066,0xff8c1a,0x3a3d48,0x6b6f7a,0xa0a4ae,0xc4c6ca,0xececf0,0xf8f8f8,0x5f3f82,0x8a62ac,0x4f9aa8,0x6aa84f,0xa86a4f,0xd02222,0xe2cd55,0x58b85a,0x6bd06c,0x946032,0x8f6c35,0xb88c3a,0x6a4a22,0xdcb55f,0xa98430];
 const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage();
 const meta={};fs.mkdirSync(OUT,{recursive:true});
-for(const f of fs.readdirSync(SRC).filter(f=>f.endsWith('.svg'))){
+for(const f of fs.readdirSync(SRC).filter(f=>f.endsWith('.svg')&&!SKIP.test(f))){
   const key=f.slice(0,-4),svg=fs.readFileSync(path.join(SRC,f),'utf8');
   const k=K[key]??(key.startsWith('icon')?K.icon:key.startsWith('snake')?K.snake:K.default);
   const m=svg.match(/width="(\d+)" height="(\d+)"[^>]*><defs>.*?<g transform="translate\(([\d.]+) ([\d.]+)\)"/s),[,w,h,tx,ty]=m.map(Number);

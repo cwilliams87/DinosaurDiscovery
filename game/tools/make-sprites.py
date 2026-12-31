@@ -1,4 +1,4 @@
-# Writes the vector sources art-src/*.svg. Run from game/art-src:  python ../tools/make-sprites.py ; then, from game/:  node tools/pixelize.mjs
+# (The people are no longer made here: see make-people.py.) Writes the vector sources art-src/*.svg. Run from game/art-src:  python ../tools/make-sprites.py ; then, from game/:  node tools/pixelize.mjs
 import os,json
 META={}
 def w(name,width,height,tx,ty,body,defs=''):
