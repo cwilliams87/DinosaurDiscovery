@@ -9,7 +9,7 @@ import {explorer,building,palm,rowboat,babyDino} from './art.js';
 import {drawRoom} from './room.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,ask,gameOver,reflow,tween,scope} from './scene.js';
 
-const IOX=430,IOY=205,OX=392,OY=70,N=8,COLS={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
+const IOX=238,IOY=215,OX=200,OY=70,N=8,COLS={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
 const bg=()=>{const b=gfx(-2000);b.fillStyle(0x14231b);b.fillRect(0,0,W,H)};
 
 function outside(){

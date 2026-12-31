@@ -1,11 +1,22 @@
-// 2:1 isometric projection. Grid +x runs down-right on screen, +y runs down-left; z is height in pixels.
-export const TW=96,TH=48;
-export const proj=(x,y,z=0)=>({x:(x-y)*TW/2,y:(x+y)*TH/2-z});
+// Top-down 3/4 projection (A Link to the Past / Harvest Moon): a grid cell is S x S screen pixels, +x is right, +y is down,
+// z lifts things up the screen. One "art pixel" is PX screen pixels, so a 16-px tile is 48 px on screen.
+export const S=48,PX=3,TW=S,TH=S,OUT=0x1b1420;
+export const proj=(x,y,z=0)=>({x:x*S,y:y*S-z});
 export const shade=(c,f)=>{const r=Math.min(255,((c>>16)&255)*f)|0,g=Math.min(255,((c>>8)&255)*f)|0,b=Math.min(255,(c&255)*f)|0;return(r<<16)|(g<<8)|b};
 export function poly(g,pts,fill,alpha=1){g.fillStyle(fill,alpha);g.fillPoints(pts,true)}
-export function tile(g,x,y,fill,line){const p=[proj(x,y),proj(x+1,y),proj(x+1,y+1),proj(x,y+1)];poly(g,p,fill);if(line!=null){g.lineStyle(1,line,.3);g.strokePoints(p,true)}}
-// A box with its near corner at grid (x+w,y+d): top, left (y+d) and right (x+w) faces are the visible ones.
+const hash=(x,y,k)=>(Math.imul(x*7919+k*104729,2654435761)^Math.imul(y*6271+k*1299721,2246822519))>>>0;
+// A flat floor cell with a few speckle "pixels" (same cell, same speckle; seed lets a scrolling view keep them still).
+export function tile(g,x,y,fill,line,seed){
+  const p=proj(x,y),cx=seed==null?Math.floor(x):seed%1000,cy=seed==null?Math.floor(y):Math.floor(seed/1000);
+  g.fillStyle(fill);g.fillRect(p.x,p.y,S,S);
+  for(let k=0;k<5;k++){const h=hash(cx,cy,k),ax=h%14,ay=(h>>8)%15;
+    g.fillStyle(k<3?shade(fill,.88):shade(fill,1.12));g.fillRect(p.x+ax*PX,p.y+ay*PX,(k<3?2:1)*PX,PX)}
+  if(((fill>>8)&255)>((fill>>16)&255)+20&&hash(cx,cy,9)%7===0){const h=hash(cx,cy,10),fx=p.x+(h%13+1)*PX,fy=p.y+((h>>8)%12+1)*PX;       // grass: a tiny flower
+    g.fillStyle([0xf8f8f8,0xffe066,0xe8624a][h%3]);g.fillRect(fx,fy,PX,PX);g.fillStyle(0x2f7a3a);g.fillRect(fx,fy+PX,PX,PX)}}
+// A raised block: lighter top, darker front face, dark outline. (x,y) is its top-left grid corner; h is its height in pixels.
 export function slab(g,x,y,w,d,h,col,z=0){
-  poly(g,[proj(x,y+d,z),proj(x+w,y+d,z),proj(x+w,y+d,z+h),proj(x,y+d,z+h)],shade(col,.72));
-  poly(g,[proj(x+w,y,z),proj(x+w,y+d,z),proj(x+w,y+d,z+h),proj(x+w,y,z+h)],shade(col,.88));
-  poly(g,[proj(x,y,z+h),proj(x+w,y,z+h),proj(x+w,y+d,z+h),proj(x,y+d,z+h)],col)}
+  const t=proj(x,y,z+h),f=proj(x,y+d,z+h);
+  g.fillStyle(shade(col,.7));g.fillRect(f.x,f.y,w*S,h);
+  g.fillStyle(col);g.fillRect(t.x,t.y,w*S,d*S);
+  g.fillStyle(shade(col,1.15));g.fillRect(t.x,t.y,w*S,PX);
+  g.lineStyle(PX,OUT,.85);g.strokeRect(t.x,t.y,w*S,d*S+h)}

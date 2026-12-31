@@ -7,7 +7,7 @@ import {tile,slab,proj} from './proj.js';
 import {explorer,tree} from './art.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,ask,chooseItem,tween,scope,buzz} from './scene.js';
 
-const OX=420,OY=240,CH=170,N=8;
+const OX=228,OY=200,CH=120,N=8;
 const at=(x,y,z=0)=>({x:OX+proj(x,y,z).x,y:OY+proj(x,y,z).y});
 
 function scene(top){

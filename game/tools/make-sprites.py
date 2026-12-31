@@ -1,4 +1,4 @@
-# Regenerates public/sprites/*.svg and src/views/iso/spritemeta.js. Run from game/public/sprites:  python ../../tools/make-sprites.py
+# Writes the vector sources art-src/*.svg. Run from game/art-src:  python ../tools/make-sprites.py ; then, from game/:  node tools/pixelize.mjs
 import os,json
 META={}
 def w(name,width,height,tx,ty,body,defs=''):
@@ -56,4 +56,3 @@ ic('axe','<path d="M-9 11L7 -9" stroke="#7a4a22" stroke-width="3.6" stroke-linec
 ic('bag','<ellipse cx="0" cy="3" rx="11" ry="9.5" fill="#8c5a2b"/><rect x="-4" y="-9" width="8" height="6" fill="#6f4520"/><path d="M-5 -6h10" stroke="#d9b95a" stroke-width="2"/>')
 print(len(os.listdir('.')),'files')
 
-open('../../src/views/iso/spritemeta.js','w',encoding='utf8').write('// Generated with the sprite SVGs in public/sprites: key -> [width, height, originX, originY] in SVG px; the origin is where the old code-drawn art had (0,0).\nexport const META='+json.dumps(META)+';\n')

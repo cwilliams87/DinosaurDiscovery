@@ -6,26 +6,26 @@ import {proj,shade} from './proj.js';
 import {explorer} from './art.js';
 import {W,H,gfx,txt,reset,ask,chooseItem} from './scene.js';
 
-const S=11,OX=282,OY=60;                         // 40x24 desert, drawn small: 11px per cell
-const pr=(x,y,z=0)=>({x:OX+(x-y)*S,y:OY+(x+y)*S/2-z});
+const S=16,OX=90,OY=110;                          // 40x24 desert, 16 screen px per cell (= one 16-px tile at 1x)
+const pr=(x,y,z=0)=>({x:OX+x*S,y:OY+y*S-z});
 const quad=(g,pts,col)=>{g.fillStyle(col);g.fillPoints(pts,true)};
 function field(g,D){
   g.clear();const near=D.near();
   for(let y=0;y<24;y++)for(let x=0;x<40;x++){
     const a=pr(x,y),b=pr(x+1,y),c=pr(x+1,y+1),d=pr(x,y+1);
-    if(D.block(x,y)){const h=12,u=p=>({x:p.x,y:p.y-h});quad(g,[d,c,u(c),u(d)],0x8a2e22);quad(g,[b,c,u(c),u(b)],0x6e241a);quad(g,[u(a),u(b),u(c),u(d)],0xc04a36)}
+    if(D.block(x,y)){const h=8,u=p=>({x:p.x,y:p.y-h});quad(g,[d,c,u(c),u(d)],0x8a2e22);quad(g,[u(a),u(b),u(c),u(d)],0xc04a36)}
     else quad(g,[a,b,c,d],near?((x+y)%2?0x8fd9d9:0x84cfcf):((x+y)%2?0xe0c27a:0xd6b86c))}
   for(const[tx,ty]of TRACKS){const t=[pr(0,ty),pr(3,ty),pr(3,ty+1),pr(0,ty+1)];quad(g,t,0x4a6b3a)}
   g.lineStyle(3,0x2f7a55);g.beginPath();D.trail.forEach(([x,y],i)=>{const p=pr(x+.5,y+.5);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.strokePath();
   if(near){const p=pr(D.tx+.5,D.ty+.5);g.fillStyle(0x555555);g.fillRoundedRect(p.x-5,p.y-20,10,22,3);g.fillRect(p.x-8,p.y-2,16,4)}}
 function build(D){
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
-  const g=gfx(-1000),pl=gfx(100);explorer(pl);pl.setScale(.42);
+  const g=gfx(-1000),pl=gfx(100);explorer(pl);pl.setScale(1/3);
   const place=()=>{const p=pr(D.px+.5,D.py+.5);pl.setPosition(p.x,p.y+2)};
   const redraw=()=>{field(g,D);place()};redraw();
   txt(30,24,'The desert',{fontSize:'30px',color:'#f3d77a'});
-  txt(30,470,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
-  const c={x:760,y:100};for(const[l,dx,dy]of[['N',1,-1],['E',1,1],['S',-1,1],['W',-1,-1]])txt(c.x+dx*26,c.y+dy*13,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
+  txt(90,520,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
+  const c={x:772,y:170};for(const[l,dx,dy]of[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]])txt(c.x+dx*26,c.y+dy*26,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
   return redraw}
 const dirText='In which direction do you want to go?';
 export async function desert(){

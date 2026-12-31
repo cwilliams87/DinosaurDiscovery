@@ -7,20 +7,20 @@ import {rowboat,rock} from './art.js';
 import {W,H,iso,gfx,txt,zone,post,next,panel,reset,ask,gameOver,reflow,tween,scope,chooseItem} from './scene.js';
 import {dpad} from './dpad.js';
 
-const S=22,OX=292,OY=60;
-const pr=(u,v,z=0)=>({x:OX+(u-v)*S,y:OY+(u+v)*S/2-z});
+const S=30,OX=100,OY=100;
+const pr=(u,v,z=0)=>({x:OX+u*S,y:OY+v*S-z});
 const quad=(g,pts,c)=>{g.fillStyle(c);g.fillPoints(pts,true)};
 const PUSH={16:[-1,-1],32:[-1,0],64:[0,1],128:[-1,1],144:[1,-1],192:[1,0]};
 function board(g,C){
   g.clear();
   for(let y=1;y<=11;y++)for(let x=1;x<=19;x++){
     const u=x-1,v=y-1,k=cellKind(C.cell(x,y),C.E),a=pr(u,v),b=pr(u+1,v),c=pr(u+1,v+1),d=pr(u,v+1);
-    if(k==='land'){const h=10,up=p=>({x:p.x,y:p.y-h});quad(g,[d,c,up(c),up(d)],0x8a7340);quad(g,[b,c,up(c),up(b)],0x6e5a30);quad(g,[up(a),up(b),up(c),up(d)],0xd9c58a);continue}
+    if(k==='land'){const h=8,up=p=>({x:p.x,y:p.y-h});quad(g,[d,c,up(c),up(d)],0x8a7340);quad(g,[up(a),up(b),up(c),up(d)],0xd9c58a);continue}
     quad(g,[a,b,c,d],k==='goal'?0xf0e08a:(u+v)%2?0x3a79b8:0x3470ae);
     const m=pr(u+.5,v+.5);
     if(k==='rock'){g.fillStyle(0x000000,.25);g.fillEllipse(m.x,m.y+2,24,10);g.fillStyle(0x8d8f93);g.fillTriangle(m.x-11,m.y+2,m.x+11,m.y+2,m.x-1,m.y-18);g.fillStyle(0x6b6d71);g.fillTriangle(m.x+11,m.y+2,m.x-1,m.y-18,m.x+3,m.y+2)}
     else if(k==='sub'){g.fillStyle(0xd23a2e,.9);g.fillTriangle(m.x-9,m.y-8,m.x+9,m.y-8,m.x,m.y+8)}
-    else if(k==='current'){const p=PUSH[C.cell(x,y)];if(!p)continue;const dx=(p[0]-p[1])*S,dy=(p[0]+p[1])*S/2,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,L=13;
+    else if(k==='current'){const p=PUSH[C.cell(x,y)];if(!p)continue;const dx=p[0]*S,dy=p[1]*S,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,L=13;
       g.lineStyle(3,0xffffff,.9);g.lineBetween(m.x-ux*L,m.y-uy*L,m.x+ux*L,m.y+uy*L);
       g.fillStyle(0xffffff,.9);g.fillTriangle(m.x+ux*(L+6),m.y+uy*(L+6),m.x+ux*L-uy*5,m.y+uy*L+ux*5,m.x+ux*L+uy*5,m.y+uy*L-ux*5)}}
 }
@@ -48,7 +48,7 @@ export async function sea(){
   see('sea');globalThis.DD&&(globalThis.DD.startTide=startTide);
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const C0=createCrossing(8),g0=gfx(0);board(g0,C0);txt(30,24,'The sea voyage',{fontSize:'30px',color:'#f3d77a'});
-  const b0=pr(17.5,3.5),boat0=gfx(50,b0.x,b0.y);rowboat(boat0);boat0.setScale(.4);
+  const b0=pr(17.5,3.5),boat0=gfx(50,b0.x,b0.y);rowboat(boat0);boat0.setScale(1/3);
   const chart=has(128);let E;
   if(session.passed('sea'))E=session.get('sea.E');else{
   if(await ask({title:'The beach',text:'You are on the beach.\n\nThere is a boat on the beach that you can use to sail to the island.\n\nDo you want to\u2026',options:{T:'Try to sail to the island',R:'Return to the wreck'}})==='R'){
@@ -66,7 +66,7 @@ export async function sea(){
   const g=gfx(0);board(g,C);
   txt(30,24,'The sea crossing',{fontSize:'30px',color:'#f3d77a'});
   const m1=pr(8,-.4);txt(m1.x,m1.y-8,'M A I N L A N D',{fontSize:'18px',color:'#f3d77a'}).setOrigin(.5);const m2=pr(8,11.8);txt(m2.x+60,m2.y+6,'I S L A N D',{fontSize:'18px',color:'#f3d77a'}).setOrigin(.5);
-  const boat=gfx(50);rowboat(boat);boat.setScale(.4);
+  const boat=gfx(50);rowboat(boat);boat.setScale(1/3);
   const at=()=>{const p=pr(C.X-.5,C.Y-.5);return{x:p.x,y:p.y}};const home=at();boat.setPosition(home.x,home.y);
   const px=W-474;panel(gfx(7000),px,430,450,250);
   txt(px+28,450,E<3?'Currents and dangerous submerged rocks are shown on the map.':'There are unknown strong currents and dangerous rocks hidden below the water.',{fontSize:'18px',wordWrap:{width:394}});

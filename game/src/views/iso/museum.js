@@ -6,7 +6,7 @@ import {drawRoom,shelf} from './room.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,bar,dismiss,MONO,scope} from './scene.js';
 import {renderMap,mapCanvas} from '../bbc/map.js';
 
-const OX=420,OY=215;
+const OX=228,OY=215;
 const BOOKS=['Sea Charts','Incubators','Hatching Eggs','Geology','Explorers','Dinosaurs','Crystallography','Atlas'];
 const SPINE=[0x2f6fa8,0xb04a3a,0x4a9a62,0x8a6a3a,0x7a4a9a,0x3a9a9a,0xa8883a,0x5a5a6a];
 // where book i stands: four on the y=0 wall shelf, four on the x=0 wall shelf

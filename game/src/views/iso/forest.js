@@ -8,7 +8,7 @@ import {tile,proj} from './proj.js';
 import {explorer,tree} from './art.js';
 import {W,H,iso,gfx,txt,panel,next,reset,ask,chooseItem,say,tween,scope,buzz} from './scene.js';
 
-const OX=392,OY=70,N=8,ROW=4;
+const OX=200,OY=70,N=8,ROW=4;
 const walkTo=(o,x,y,ms)=>tween(o,{x:OX+proj(x,y).x,y:OY+proj(x,y).y},ms,'Sine.easeInOut');
 
 function scene(){

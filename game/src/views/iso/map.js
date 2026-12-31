@@ -6,8 +6,8 @@ import {explorer,tree,rock,building} from './art.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,bar,inventory,tween} from './scene.js';
 import {renderMap,mapCanvas} from '../bbc/map.js';
 
-// The overland junction as an isometric clearing. Paths leave along the grid axes: N = -y, E = +x, S = +y, W = -x.
-const N=9,C=4,OX=470,OY=150;
+// The overland junction as a top-down clearing. Paths leave along the grid axes: N = -y, E = +x, S = +y, W = -x.
+const N=9,C=4,OX=254,OY=120;
 const ARM={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
 const KEYS={UP:'N',RIGHT:'E',DOWN:'S',LEFT:'W',N:'N',E:'E',S:'S',W:'W',I:'I'};
 const THEME={1:[0x6fae4f,0x63a047,'tree'],3:[0x6fae4f,0x63a047,'tree'],9:[0x74b552,0x68a84a,'tree'],11:[0x9a917c,0x8c836f,'rock'],20:[0xe0c882,0xd6bd74,'rock'],24:[0xe6d59a,0xdac98c,'rock']};

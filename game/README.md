@@ -14,7 +14,7 @@ Run: `npm install`, then `npm run dev` (or `npm run build` and serve `dist/`). T
 src/data/    game content shared by every view: items, word lists, map graph (MOVES/REVEAL), sea grid, hermit/museum/lab text
 src/core/    rules.js (tides, items, lab), puzzles.js (pure generators), state.js (G, saves), loop.js (view-independent game flow)
 src/views/bbc/   the classic look: 640x512 canvas, 40x32 text cells, MODE 1 palette; one file per scene in scenes/
-src/views/iso/   the modern look: 1280x720 isometric 2D scenes (SVG sprites in `public/sprites`, see ART.md there; floors, walls and buildings are still drawn in code); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
+src/views/iso/   the modern look: 1280x720 top-down 16-bit scenes in the style of A Link to the Past / Harvest Moon (pixel sprites in `public/sprites`, made from `art-src` by `tools/pixelize.mjs`, see `art-src/ART.md`; floors, walls and buildings are drawn in code); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
 src/views/display.js   which renderer is on screen (resizes the canvas, fades between them)
 src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the active view
 ```
@@ -23,7 +23,7 @@ src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the acti
 **CRT option:** a CRT button (left of the mode switch, Classic view only, off by default, remembered) adds scanlines, a soft screen edge and a slight barrel curve to the classic picture. It is three built-in Phaser filters on the classic image (`setCrt` in `src/main.js`), nothing in the game logic.
 
 A **view** is `{id, scenes:{name:async()=>...}, title, askDirection, interlude, saveScreen}`. `core/loop.js` reads the active view
-before every scene, so a second (isometric) view can be switched in at scene boundaries without touching data or rules.
+before every scene, so a second (16-bit top-down) view can be switched in at scene boundaries without touching data or rules.
 Debug: `#scene=mine&T=127&seed=3&P=11&reg=all` runs one scene; `&keys=A,B` pre-queues keys.
 
 Each new game picks a random seed → date, temperature, colours, 3-letter lab code and the 30/60-minute rule, all found in-game

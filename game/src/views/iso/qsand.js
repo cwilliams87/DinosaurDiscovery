@@ -6,7 +6,7 @@ import {tile,proj,poly} from './proj.js';
 import {explorer,rock} from './art.js';
 import {W,H,iso,gfx,txt,panel,next,post,zone,reset,ask,scope,buzz} from './scene.js';
 
-const OX=392,OY=70,N=8,PIT=0xd9a84f,SINK=5;            // SINK = pixels per lost life
+const OX=200,OY=70,N=8,PIT=0xd9a84f,SINK=5;            // SINK = pixels per lost life
 const C={x:OX+proj(4,4).x,y:OY+proj(4,4).y};            // the explorer's feet at the pit's middle line
 
 function ripples(g){for(let r=1;r<=3;r++){g.lineStyle(2,0xb98a38,.7);g.strokeEllipse(proj(4,4).x,proj(4,4).y,r*70,r*35)}}

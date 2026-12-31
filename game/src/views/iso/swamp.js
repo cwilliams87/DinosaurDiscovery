@@ -6,15 +6,16 @@ import {explorer} from './art.js';
 import {W,H,gfx,txt,next,reset,ask,say,panel} from './scene.js';
 import {dpad} from './dpad.js';
 
-const S=14,OX=300,OY=70,WH=14;
-const pr=(x,y,z=0)=>({x:OX+(x-y)*S,y:OY+(x+y)*S/2-z});
+const S=20,OX=150,OY=110,WH=10;
+const pr=(x,y,z=0)=>({x:OX+x*S,y:OY+y*S-z});
 function maze(g,Z){
-  const{W:MW,H:MH,wall,rl,rr}=Z,quad=(pts,c)=>{g.fillStyle(c);g.fillPoints(pts,true)};
-  const seg=(ax,ay,bx,by)=>{const a=pr(ax,ay),b=pr(bx,by),au={x:a.x,y:a.y-WH},bu={x:b.x,y:b.y-WH};quad([a,b,bu,au],0x3f8a58);g.lineStyle(2,0xc4f2cf);g.lineBetween(au.x,au.y,bu.x,bu.y)};
-  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
-    if(j===0)seg(i,0,i+1,0);if(i===0&&j!==rl)seg(0,j,0,j+1);
-    quad([pr(i,j),pr(i+1,j),pr(i+1,j+1),pr(i,j+1)],(i+j)%2?0x2a4a35:0x274530);
-    if(wall[j][i].E&&!(i===MW-1&&j===rr))seg(i+1,j,i+1,j+1);if(wall[j][i].S)seg(i,j+1,i+1,j+1)}}
+  const{W:MW,H:MH,wall,rl,rr}=Z,T=3,hz=(x,y)=>{const a=pr(x,y,WH);g.fillStyle(0x3f8a58);g.fillRect(a.x-T,a.y-T,S+2*T,2*T);g.fillStyle(0x2a6a42);g.fillRect(a.x-T,a.y+T,S+2*T,WH);g.fillStyle(0xc4f2cf);g.fillRect(a.x-T,a.y-T,S+2*T,2)},
+    vt=(x,y)=>{const a=pr(x,y,WH);g.fillStyle(0x3f8a58);g.fillRect(a.x-T,a.y-T,2*T,S+2*T);g.fillStyle(0x2a6a42);g.fillRect(a.x-T,a.y+S+T,2*T,WH)};
+  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const a=pr(i,j);g.fillStyle((i+j)%2?0x2a4a35:0x274530);g.fillRect(a.x,a.y,S,S);
+    if((i*7+j*13)%5===0){g.fillStyle(0x3a6a45);g.fillRect(a.x+6,a.y+8,6,3)}}
+  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){                                                   // walls after floors, rows top to bottom
+    if(j===0)hz(i,0);if(i===0&&j!==rl)vt(0,j);
+    if(wall[j][i].E&&!(i===MW-1&&j===rr))vt(i+1,j);if(wall[j][i].S)hz(i,j+1)}}
 export async function swamp(){
   see('swamp');
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
@@ -22,7 +23,7 @@ export async function swamp(){
   session.pass('swamp');const Z=session.get('swamp',createSwamp);globalThis.DD&&(globalThis.DD.swamp=Z);
   reset();const bg2=gfx(-2000);bg2.fillStyle(0x14231b);bg2.fillRect(0,0,W,H);
   maze(gfx(0),Z);
-  const ring=gfx(90),pl=gfx(100);ring.fillStyle(0xf3d77a,.9);ring.fillEllipse(0,0,22,11);explorer(pl);pl.setScale(.4);
+  const ring=gfx(90),pl=gfx(100);ring.fillStyle(0xf3d77a,.9);ring.fillEllipse(0,0,18,9);explorer(pl);pl.setScale(1/3);
   const place=()=>{const p=pr(Z.x+.5,Z.y+.5);pl.setPosition(p.x,p.y+2);ring.setPosition(p.x,p.y+2)};place();
   txt(30,24,'The swamp',{fontSize:'30px',color:'#f3d77a'});
   const L=pr(0,Z.rl+.5),R=pr(Z.W,Z.rr+.5);

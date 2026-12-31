@@ -6,7 +6,7 @@ import {proj} from './proj.js';
 import {explorer,wreckHull,chestArt,chartArt} from './art.js';
 import {W,H,iso,gfx,txt,zone,post,reset,ask,chooseItem,tween} from './scene.js';
 
-const OX=392,OY=70,N=8;
+const OX=200,OY=70,N=8;
 function scene(){
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const g=gfx(-1000,OX,OY);

@@ -7,15 +7,15 @@ import {explorer,building} from './art.js';
 import {W,H,iso,gfx,txt,next,reset,ask,gameOver,reflow,panel,chooseItem,scope} from './scene.js';
 import {dpad} from './dpad.js';
 
-const OX=390,OY=250,COL={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
+const OX=330,OY=250,COL={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
 const bg=()=>{const b=gfx(-2000);b.fillStyle(0x0b0f0c);b.fillRect(0,0,W,H)};
 function gem(g,it,p){
   if(it.kind==='c'){g.fillStyle(COL[it.col]);g.fillTriangle(p.x,p.y-26,p.x-12,p.y-6,p.x+12,p.y-6);g.fillTriangle(p.x,p.y+8,p.x-12,p.y-6,p.x+12,p.y-6);g.fillStyle(0xffffff,.5);g.fillTriangle(p.x,p.y-26,p.x-4,p.y-6,p.x+4,p.y-6)}
   else{g.fillStyle(COL[it.col]);g.fillEllipse(p.x,p.y-14,26,34);g.fillStyle(0xffffff,.35);g.fillEllipse(p.x-5,p.y-20,8,12)}}
 function entrance(){
-  reset();bg();const g=gfx(-1000,430,170);for(let x=0;x<6;x++)for(let y=0;y<6;y++)tile(g,x,y,(x+y)%2?0x6b6a5e:0x5f5e53,0x3a3a30);
-  const b=gfx(8,430,170);building(b,'mine',2,.4,3,2.4);
-  const p=proj(2.5,4.6),pl=gfx(30,430+p.x,170+p.y);explorer(pl);
+  reset();bg();const g=gfx(-1000,286,170);for(let x=0;x<6;x++)for(let y=0;y<6;y++)tile(g,x,y,(x+y)%2?0x6b6a5e:0x5f5e53,0x3a3a30);
+  const b=gfx(8,286,170);building(b,'mine',2,.4,3,2.4);
+  const p=proj(2.5,4.6),pl=gfx(30,286+p.x,170+p.y);explorer(pl);
   txt(30,24,'The Arcanjada mine',{fontSize:'30px',color:'#f3d77a'})}
 export async function mine(){
   see('mine');entrance();
@@ -37,15 +37,15 @@ export async function mine(){
   const px=W-474;panel(gfx(7000),px,430,450,250);const held=txt(px+28,450,'',{fontSize:'20px',color:'#7fe0c8',wordWrap:{width:394}});dpad(px+225,590);
   txt(30,24,'The mine',{fontSize:'30px',color:'#f3d77a'});
   const pl=gfx(900,OX+proj(.5,.5).x,OY+proj(.5,.5).y);explorer(pl);const lit=gfx(899,OX+proj(.5,.5).x,OY+proj(.5,.5).y);
-  lit.fillStyle(0xffd070,.14);lit.fillEllipse(0,0,330,165);
+  lit.fillStyle(0xffd070,.07);lit.fillCircle(0,0,110);
   let cells=scope();                                              // the lit tunnels are rebuilt after every move
   const draw=()=>{
     cells();cells=scope();held.setText('You have '+m.heldText()+' from the mine.');
     for(let dy=-2;dy<=2;dy++)for(let dx=-3;dx<=3;dx++){
       const gx=m.x+dx,gy=m.y+dy;if(gx<0||gy<0||gx>=MW||gy>=Hh)continue;
-      const c=gfx(10+dx+dy,OX,OY);
-      if(g[gy][gx])slab(c,dx,dy,1,1,46,0x6b4a3a);
-      else{tile(c,dx,dy,(gx+gy)%2?0x3a3328:0x332d24,0x1a1812);const it=M[gx+','+gy];if(it&&!(m.mine&it.bit)){const p=proj(dx+.5,dy+.5);gem(c,it,p)}}
+      const c=gfx(10+dx+dy,OX,OY);c.setAlpha(Math.max(.3,1-Math.hypot(dx/3.8,dy/2.8)*.5));        // the torch fades with distance
+      if(g[gy][gx])slab(c,dx,dy,1,1,46,0x8a6a52);
+      else{tile(c,dx,dy,(gx+gy)%2?0x7a6a52:0x72624b,null,gx+gy*1000);const it=M[gx+','+gy];if(it&&!(m.mine&it.bit)){const p=proj(dx+.5,dy+.5);gem(c,it,p)}}
       if(gx===0&&gy===1){const p=proj(dx+.5,dy+.5);txt(OX+p.x,OY+p.y-30,'EXIT',{fontSize:'18px',color:'#f3d77a',depth:11+dx+dy}).setOrigin(.5)}}
   };
   const take=async it=>{

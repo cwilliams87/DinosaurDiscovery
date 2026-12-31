@@ -1,5 +1,5 @@
 // Modern-view art. Where a sprite SVG exists (public/sprites, see sprites.js) it is used; the vector drawing below is the fallback.
-import {proj,slab,poly,shade} from './proj.js';
+import {proj,slab,poly,shade,S,PX,OUT} from './proj.js';
 import {sprite} from './sprites.js';
 // Sprites are painted in mid tones; a grey tint (never brighter than the sprite) matches the colour a scene asked for.
 const avg=c=>((c>>16&255)+(c>>8&255)+(c&255))/3,dim=(col,base)=>shade(0xffffff,Math.min(1,avg(col)/base));
@@ -35,12 +35,16 @@ export function rock(g,x,y,col=0x8d8f93){
   g.fillStyle(shade(col,.8));g.fillEllipse(b.x,b.y-8,44,28);g.fillStyle(col);g.fillEllipse(b.x-4,b.y-12,34,20)}
 // Place buildings on a grid footprint (x,y,w,d). Each kind is a simple recognisable silhouette.
 export function building(g,kind,x,y,w,d){
-  const style={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a],lab:[0xe3e8ec,0x8a97a4]}[kind]||[0x9a7a5a,0x7c2f2f];
-  slab(g,x,y,w,d,kind==='wreck'?26:56,style[0]);
-  if(kind==='shed'||kind==='museum'||kind==='hut'){const h=56,r=34,b=proj(x+w,y,h),c=proj(x+w,y+d,h),e=proj(x,y+d,h),m1=proj(x+w/2,y,h+r),m2=proj(x+w/2,y+d,h+r);
-    poly(g,[e,c,m2],shade(style[0],.72));poly(g,[b,c,m2,m1],style[1])}  // front gable, then the sunlit roof slope
-  const door=proj(x+w*.5,y+d,0);g.fillStyle(0x201510);g.fillRoundedRect(door.x-13,door.y-38,26,38,4);
-  if(kind==='mine'){g.fillStyle(0x8b6a3a);g.fillRect(door.x-18,door.y-44,5,44);g.fillRect(door.x+13,door.y-44,5,44);g.fillRect(door.x-18,door.y-48,36,6)}
+  const st={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a],lab:[0xe3e8ec,0x8a97a4]}[kind]||[0x9a7a5a,0x7c2f2f];
+  const h=kind==='wreck'?26:56,t=proj(x,y,h),f=proj(x,y+d,h),Wd=w*S;
+  g.fillStyle(shade(st[0],.85));g.fillRect(f.x,f.y,Wd,h);                                   // front wall
+  g.fillStyle(st[1]);g.fillRect(t.x,t.y,Wd,d*S);                                            // roof, seen from above
+  g.fillStyle(shade(st[1],.8));for(let r=PX*4;r<d*S-PX;r+=PX*4)g.fillRect(t.x+PX,t.y+r,Wd-PX*2,PX);   // roof tile rows
+  g.fillStyle(shade(st[1],1.2));g.fillRect(t.x,t.y,Wd,PX*2);
+  g.fillStyle(shade(st[1],.6));g.fillRect(f.x-PX,f.y-PX*2,Wd+PX*2,PX*2);                    // eave
+  g.lineStyle(PX,OUT,1);g.strokeRect(t.x,t.y,Wd,d*S+h);
+  const door=proj(x+w*.5,y+d,0);g.fillStyle(0x201510);g.fillRect(door.x-15,door.y-40,30,40);g.lineStyle(PX,OUT);g.strokeRect(door.x-15,door.y-40,30,40);
+  if(kind==='mine'){g.fillStyle(0x8b6a3a);g.fillRect(door.x-21,door.y-46,6,46);g.fillRect(door.x+15,door.y-46,6,46);g.fillRect(door.x-21,door.y-52,42,6)}
   if(kind==='wreck'){const m=proj(x+w/2,y+d/2,26);g.lineStyle(5,0x4a331c);g.lineBetween(m.x,m.y,m.x+12,m.y-70)}
 }
 // An old hermit: grey robe, long beard, staff.

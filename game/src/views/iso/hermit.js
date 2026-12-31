@@ -8,7 +8,7 @@ import {proj} from './proj.js';
 import {explorer,hermit as hermitArt,campfire,tree,building} from './art.js';
 import {W,H,iso,gfx,txt,reset,ask,reflow,tween} from './scene.js';
 
-const OX=390,OY=90,N=8;
+const OX=198,OY=90,N=8;
 function scene(){
   reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const ground=gfx(-1000,OX,OY),path=new Set();

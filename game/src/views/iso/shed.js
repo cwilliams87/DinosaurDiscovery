@@ -8,7 +8,7 @@ import {W,H,gfx,txt,zone,panel,next,post,reset,bar,inventory,slotPos,say,tween} 
 import {wordSearch} from './wordsearch.js';
 import {drawRoom,shelf} from './room.js';
 
-const OX=450,OY=215,N=8;
+const OX=258,OY=215,N=8;
 const SLOT=[[1.3,.4],[3.0,.4],[4.7,.4],[.4,1.8],[.4,3.4],[.4,5.0],[.4,6.6]]; // shelf position of shed item i
 const HUD=[935,175];
 

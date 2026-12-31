@@ -9,7 +9,7 @@ import {isoView} from './views/iso/index.js';
 import {IsoScene} from './views/iso/scene.js';
 import {display} from './views/display.js';
 
-// ---- the two views: classic (BBC canvas) and modern (isometric). Modern falls back to classic for scenes it doesn't have yet. ----
+// ---- the two views: classic (BBC canvas) and modern (16-bit top-down). Modern falls back to classic for scenes it doesn't have yet. ----
 const wrap=(f,show)=>async(...a)=>{await show();return f(...a)};
 const wrapMap=(o,show)=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,wrap(f,show)]));
 const classic={...bbcView,id:'classic',scenes:wrapMap(bbcView.scenes,display.bbc),
