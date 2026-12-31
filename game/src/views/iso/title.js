@@ -6,16 +6,9 @@ import {W,H,iso,gfx,txt,reset,ask,say,dismiss} from './scene.js';
 import {mulberry} from '../../core/rules.js';
 
 const COLS=20,ROWS=12;
-// A long-necked dinosaur in the same flat style as the other Modern art; walks across the clearing with a footstep thud.
-function bronto(x,y,col=0xb04fb0){
-  const g=gfx(500,x,y);
-  g.fillStyle(0x000000,.25);g.fillEllipse(0,4,150,18);
-  g.fillStyle(col);g.fillEllipse(0,-38,120,56);                                  // body
-  g.fillPoints([{x:-52,y:-40},{x:-120,y:-26},{x:-52,y:-20}],true);                 // tail
-  g.fillPoints([{x:34,y:-50},{x:70,y:-112},{x:86,y:-104},{x:56,y:-34}],true);      // neck
-  g.fillEllipse(86,-108,34,20);g.fillStyle(0x111111);g.fillCircle(92,-111,3);      // head, eye
-  g.fillStyle(0x8a3a8a);for(const lx of[-36,-14,22,44])g.fillRect(lx-6,-22,12,24); // legs
-  return g;
+// The pixel-art brontosaurus (tools/make-bronto.py): two frames, swapped on every step.
+function bronto(x,y){
+  const img=iso.scene.add.image(x,y,'bronto-0').setOrigin(40/80,42/46).setScale(3).setDepth(500);iso.objs.push(img);return img;
 }
 function backdrop(){
   reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
@@ -25,11 +18,11 @@ function backdrop(){
 }
 async function walk(g,from,to,ms){
   const steps=Math.floor(ms/450);g.x=from;
-  for(let i=1;i<=steps;i++){iso.scene.tweens.add({targets:g,x:from+(to-from)*i/steps,y:g.y-(i%2?4:-4),duration:420});beep(i%2?70:90,45);await sleep(450)}
+  for(let i=1;i<=steps&&g.scene;i++){g.setTexture('bronto-'+(i%2));iso.scene.tweens.add({targets:g,x:from+(to-from)*i/steps,duration:420});beep(i%2?70:90,45);await sleep(450)}
 }
 export async function title(){
   backdrop();
-  const d=[bronto(-200,470),bronto(-480,520,0xc060c0)];
+  const d=[bronto(-200,470),bronto(-480,520).setTint(0xffc0e0)];
   txt(W/2,70,'DINOSAUR',{fontSize:'84px',color:'#f3d77a',fontStyle:'bold'}).setOrigin(.5);
   txt(W/2,150,'DISCOVERY',{fontSize:'64px',color:'#f3d77a',fontStyle:'bold'}).setOrigin(.5);
   txt(W/2,H-96,'\u00A9 Jacaranda Wiley Ltd 1985',{fontSize:'20px',color:'#c9d6b8'}).setOrigin(.5);

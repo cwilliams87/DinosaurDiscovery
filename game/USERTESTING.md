@@ -40,6 +40,7 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 **Reported:** The opening menus and options currently only exist in the Classic style. When Modern mode is selected, there should be Modern versions of the opening menus, the UI and the game map.
 **Fix:** Modern now has its own title screen (walking dinosaurs with footstep sounds), credits, journal question, new/continue choice, saved-game list and save screen, all in the Modern panel style. The Modern map already existed, so it is unchanged. Skipped the Classic "press an arrow key" keyboard check, which only makes sense for the BBC keyboard. Not yet seen in a browser.
 **Files:** `src/views/iso/title.js` (new), `src/views/iso/index.js`, `src/main.js`
+**Restyle:** After the 16-bit restyle merged, the title's flat vector dinosaurs no longer matched. They are now a pixel-art brontosaurus (two walk frames, same palette and outline as the other sprites) made with `tools/make-bronto.py`; files `public/sprites/bronto-0.png`, `bronto-1.png`.
 
 ## 6. Mode switch on the title screen — Both — Bug [x]
 **Reported:** Clicking "Modern" on the title screen does nothing and the page stays on "Switching…".
