@@ -6,7 +6,8 @@ export function drawRoom(OX,OY,{N=8,floor=[0xb98a5a,0xa97b4d],wall=[0x8a6038,0x7
   const f=gfx(-1000,OX,OY),Hh=144,Wd=N*S,T=24;
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(f,x,y,(x+y)%2?floor[0]:floor[1],null,undefined,kind);
   const wr=gfx(-900,OX,OY);
-  const fr=gfx(-1100,OX,OY);fr.fillStyle(wall[1]);fr.fillRect(-T,-Hh-T,Wd+2*T,Hh+T+Wd+T);          // outer frame (side + bottom walls), under the floor
+  const fr=gfx(-1100,OX,OY);fr.fillStyle(wall[1]);fr.fillRect(-T,-Hh-T,Wd+2*T,Hh+T+Wd+T);
+  for(let y=-Hh-T,r=0;y<Wd+T;y+=T,r++)for(let x=-T,c=0;x<Wd+T;x+=T,c++)sprite(fr,'mt-rock'+(r*3+c)%4,x,y,{px:T/8,tint:shade(wall[1],1.08)});          // outer frame (side + bottom walls), under the floor
   wr.fillStyle(wall[0]);wr.fillRect(0,-Hh,Wd,Hh);                                                // back wall face
   for(let r=0;r<Hh/S;r++)for(let k=0;k<N;k++)sprite(wr,'tile-wall'+(k+r)%4,k*S,-Hh+r*S,{tint:shade(wall[0],1.08)});   // plank wall
   wr.fillStyle(shade(wall[0],.7));wr.fillRect(0,-PX*3,Wd,PX*3);

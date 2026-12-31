@@ -44,7 +44,7 @@ export async function mine(){
     for(let dy=-2;dy<=2;dy++)for(let dx=-3;dx<=3;dx++){
       const gx=m.x+dx,gy=m.y+dy;if(gx<0||gy<0||gx>=MW||gy>=Hh)continue;
       const c=gfx(10+dx+dy,OX,OY);c.setAlpha(Math.max(.3,1-Math.hypot(dx/3.8,dy/2.8)*.5));        // the torch fades with distance
-      if(g[gy][gx])slab(c,dx,dy,1,1,46*S/48,0x8a6a52);
+      if(g[gy][gx])slab(c,dx,dy,1,1,46*S/48,0x8a6a52,0,'stone');
       else{tile(c,dx,dy,(gx+gy)%2?0x7a6a52:0x72624b,null,gx+gy*1000,'stone');const it=M[gx+','+gy];if(it&&!(m.mine&it.bit)){const p=proj(dx+.5,dy+.5);gem(c,it,p)}}
       if(gx===0&&gy===1){const p=proj(dx+.5,dy+.5);txt(OX+p.x,OY+p.y-30,'EXIT',{fontSize:'18px',color:'#f3d77a',depth:11+dx+dy}).setOrigin(.5)}}
   };

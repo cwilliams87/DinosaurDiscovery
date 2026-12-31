@@ -23,9 +23,12 @@ export function tile(g,x,y,fill,line,seed,kind){
   if(((fill>>8)&255)>((fill>>16)&255)+20&&hash(cx,cy,9)%7===0){const h=hash(cx,cy,10),fx=p.x+(h%13+1)*PX,fy=p.y+((h>>8)%12+1)*PX;       // grass: a tiny flower
     g.fillStyle([0xf8f8f8,0xffe066,0xe8624a][h%3]);g.fillRect(fx,fy,PX,PX);g.fillStyle(0x2f7a3a);g.fillRect(fx,fy+PX,PX,PX)}}
 // A raised block: lighter top, darker front face, dark outline. (x,y) is its top-left grid corner; h is its height in pixels.
-export function slab(g,x,y,w,d,h,col,z=0){
+export function slab(g,x,y,w,d,h,col,z=0,tex){
   const t=proj(x,y,z+h),f=proj(x,y+d,z+h);
   g.fillStyle(shade(col,.7));g.fillRect(f.x,f.y,w*S,h);
   g.fillStyle(col);g.fillRect(t.x,t.y,w*S,d*S);
+  if(tex){                                                                                       // pixel top (whole 1x1 cells only) and brick courses on the front
+    for(let i=0;i<w;i++)for(let j=0;j<d;j++)sprite(g,`tile-${tex}${(Math.floor(x+i)+Math.floor(y+j)*3)&3}`,t.x+i*S,t.y+j*S,{tint:shade(col,1.08)});
+    const R=PX*4;g.fillStyle(shade(col,.5));for(let r=0,k=0;r<h-1;r+=R,k++){g.fillRect(f.x,f.y+r,w*S,PX);for(let c=(k%2)*R;c<w*S;c+=R*2)g.fillRect(f.x+c,f.y+r,PX,R)}}
   g.fillStyle(shade(col,1.15));g.fillRect(t.x,t.y,w*S,PX);
   g.lineStyle(PX,OUT,.85);g.strokeRect(t.x,t.y,w*S,d*S+h)}
