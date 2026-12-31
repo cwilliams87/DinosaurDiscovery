@@ -10,6 +10,8 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 | 1 | Classic | Title screen | Bug | [x] |
 | 2 | Classic | Opening questions | Bug | [x] |
 | 3 | Modern | The Hermit | Improvement | [x] |
+| 4 | Both | Game start | Ask | [x] |
+| 5 | Modern | Opening menus, UI and map | Improvement | [x] |
 
 ---
 
@@ -27,3 +29,13 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 **Reported:** The hermit's text should have a write-on animation instead of showing the whole block on every click, plus a generic talking sound effect while it writes.
 **Fix:** Dialogue types out letter by letter with a quiet babble blip. SPACE/ENTER shows the rest of the page at once. Implemented as an opt-in `type` flag on the Modern `ask()` panel, used only for the hermit; Classic is unchanged.
 **Files:** `src/views/iso/scene.js`, `src/views/iso/hermit.js`
+
+## 4. Game start — Both — Ask [x]
+**Reported:** The game should always start in Classic mode by default.
+**Fix:** The last-used mode is no longer remembered between visits; every page load starts in Classic. Switching still works during play (buttons or F2), and `#mode=modern` still works for testing.
+**Files:** `src/main.js`
+
+## 5. Opening menus, UI and map — Modern — Improvement [x]
+**Reported:** The opening menus and options currently only exist in the Classic style. When Modern mode is selected, there should be Modern versions of the opening menus, the UI and the game map.
+**Fix:** Modern now has its own title screen (walking dinosaurs with footstep sounds), credits, journal question, new/continue choice, saved-game list and save screen, all in the Modern panel style. The Modern map already existed, so it is unchanged. Skipped the Classic "press an arrow key" keyboard check, which only makes sense for the BBC keyboard. Not yet seen in a browser.
+**Files:** `src/views/iso/title.js` (new), `src/views/iso/index.js`, `src/main.js`
