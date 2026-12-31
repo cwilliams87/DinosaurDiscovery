@@ -8,17 +8,18 @@ import {mulberry} from '../../core/rules.js';
 const COLS=20,ROWS=12;
 // The pixel-art brontosaurus (tools/make-bronto.py): two frames, swapped on every step.
 function bronto(x,y){
-  const img=iso.scene.add.image(x,y,'bronto-0').setOrigin(40/80,42/46).setScale(3).setDepth(500);iso.objs.push(img);return img;
+  const img=iso.scene.add.image(x,y,'bronto-0').setOrigin(40/80,40/46).setScale(5).setDepth(500);iso.objs.push(img);return img;
 }
+let shaky=[];// ground and trees, nudged on every dinosaur step
 function backdrop(){
   reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
-  const ground=gfx(-1000),rnd=mulberry(7);
+  const ground=gfx(-1000),rnd=mulberry(7);shaky=[ground];
   for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++)tile(ground,x,y,(x+y)%2?0x6fae4f:0x63a047,0x203018);
-  for(const[x,y]of[[1,3],[3,5],[5,2],[8,4],[11,3],[14,2],[17,4],[18,6],[2,8],[16,9],[0,6],[7,1]]){const g=gfx(y+1);tree(g,x+.5,y+.5,[0x3f8f3f,0x347a37,0x4a9a45][Math.floor(rnd()*3)])}
+  for(const[x,y]of[[1,3],[3,5],[5,2],[8,4],[11,3],[14,2],[17,4],[18,6],[2,8],[16,9],[0,6],[7,1]]){const g=gfx(y+1);shaky.push(g);tree(g,x+.5,y+.5,[0x3f8f3f,0x347a37,0x4a9a45][Math.floor(rnd()*3)])}
 }
 async function walk(g,from,to,ms){
   const steps=Math.floor(ms/450);g.x=from;
-  for(let i=1;i<=steps&&g.scene;i++){g.setTexture('bronto-'+(i%2));iso.scene.tweens.add({targets:g,x:from+(to-from)*i/steps,duration:420});beep(i%2?70:90,45);await sleep(450)}
+  for(let i=1;i<=steps&&g.scene;i++){g.setTexture('bronto-'+(i%2));iso.scene.tweens.add({targets:g,x:from+(to-from)*i/steps,duration:420});beep(i%2?70:90,45);iso.scene.tweens.add({targets:shaky,y:5,yoyo:true,duration:55,repeat:1});await sleep(450)}
 }
 export async function title(){
   backdrop();

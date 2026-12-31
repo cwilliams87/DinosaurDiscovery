@@ -6,7 +6,7 @@ from pixlib import Canvas,register,preview
 pixlib.PAL.update({'a':'c9a4e6','u':'a37fc8'})   # light and mid purple on top of L (body) and l (shade)
 OUT={}
 def bronto(name,lift):
-    c=Canvas(80,46,40,42)
+    c=Canvas(80,46,40,40)
     # tail, body, neck, head
     c.poly([(20,19),(2,33),(5,35),(22,31)],'L')
     c.ell(37,25,21,9.5,'L')
@@ -20,7 +20,7 @@ def bronto(name,lift):
     for x,far,dx in((19,1,0),(27,0,1),(41,1,1),(49,0,0)):
         sx=x+(lift if dx else -lift)*2;h=9-(1 if (dx^lift) else 0)
         c.rect(sx,30,5,h,'l' if far else 'L');c.rect(sx,30+h-1,5,2,'o')
-    c.shadow(40,43,24,2)
+    c.shadow(40,40,23,2.2)
     c.outline();OUT[name]=c
 bronto('bronto-0',0);bronto('bronto-1',1)
 register({k:v.save(k) for k,v in OUT.items()});preview(OUT,'bronto-preview.png',6);print('ok')
