@@ -14,6 +14,7 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 | 5 | Modern | Opening menus, UI and map | Improvement | [x] |
 | 6 | Both | Mode switch on the title screen | Bug | [x] |
 | 7 | Modern | Explored-area map | Improvement | [x] |
+| 8 | Modern | The Mine | Improvement | [x] |
 
 ---
 
@@ -52,3 +53,8 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 **Reported:** The game map in Modern mode has not been updated and still shows in the old style.
 **Fix:** The map panel on the junction screen and the atlas in the museum were still the Classic red, yellow and blue bitmap. They now use the same map data as a parchment chart: brown ink, green explored land, blue sea, a dark frame, crisp pixels and a red "you are here" cross. Classic's map is unchanged. The map drawing code takes an optional canvas and palette so both views share it.
 **Files:** `src/views/bbc/map.js`, `src/views/iso/map.js`, `src/views/iso/museum.js`
+
+## 8. The Mine — Modern — Improvement [x]
+**Reported:** The whole mine needs reworking. It is far too small on the screen; you should be able to see a lot more of the mine.
+**Fix:** The visible area grew from 7 x 5 cells (64 px) to 19 x 13 cells (48 px), which is the full width of the maze and over half its height. The torch glow and fade were widened to match, and the side panel was narrowed to make room. Gameplay and rules are unchanged, but you can now spot crystals and eggs from further away. Not yet seen in a browser; the cell size or view radius (`RX`, `RY`) are easy to tune if it feels wrong.
+**Files:** `src/views/iso/mine.js`

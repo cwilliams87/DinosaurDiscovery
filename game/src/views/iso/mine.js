@@ -7,7 +7,7 @@ import {explorer,building} from './art.js';
 import {W,H,iso,gfx,txt,next,reset,ask,gameOver,reflow,panel,chooseItem,scope} from './scene.js';
 import {dpad} from './dpad.js';
 
-const OX=380,OY=300,COL={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
+const OX=450,OY=380,RX=9,RY=6,COL={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
 const bg=()=>{const b=gfx(-2000);b.fillStyle(0x0b0f0c);b.fillRect(0,0,W,H)};
 function gem(g,it,p){const k=S/48,X=(x,y)=>[p.x+x*k,p.y+y*k];
   if(it.kind==='c'){g.fillStyle(COL[it.col]);g.fillTriangle(...X(0,-26),...X(-12,-6),...X(12,-6));g.fillTriangle(...X(0,8),...X(-12,-6),...X(12,-6));g.fillStyle(0xffffff,.5);g.fillTriangle(...X(0,-26),...X(-4,-6),...X(4,-6))}
@@ -33,17 +33,17 @@ export async function mine(){
   await ask({title:'Into the mine',text:'In the mine, you can move along the tunnels, and up and down the shafts.\n\nThere are eggs and crystals of several different colours. You can collect crystals, but the eggs are so big that you can carry only one.\n\nUse the arrow keys (or click the arrows) to move. The torch lights only the tunnels close to you.',options:{SPACE:'Go in'}});
   }session.pass('mine');
   const m=session.get('mine',createMine),{W:MW,Hh,g,M}=m;globalThis.DD&&(globalThis.DD.mine=m);
-  reset();setGrid(64);bg();
-  const px=W-474;panel(gfx(7000),px,430,450,250);const held=txt(px+28,450,'',{fontSize:'20px',color:'#7fe0c8',wordWrap:{width:394}});dpad(px+225,590);
+  reset();setGrid(48);bg();
+  const px=W-330;panel(gfx(7000),px,430,306,250);const held=txt(px+20,446,'',{fontSize:'20px',color:'#7fe0c8',wordWrap:{width:266}});dpad(px+153,590);
   txt(30,24,'The mine',{fontSize:'30px',color:'#f3d77a'});
   const pl=gfx(900,OX+proj(.5,.5).x,OY+proj(.5,.5).y);explorer(pl);const lit=gfx(899,OX+proj(.5,.5).x,OY+proj(.5,.5).y);
-  lit.fillStyle(0xffd070,.07);lit.fillCircle(0,0,150);
+  lit.fillStyle(0xffd070,.07);lit.fillCircle(0,0,240);
   let cells=scope();                                              // the lit tunnels are rebuilt after every move
   const draw=()=>{
     cells();cells=scope();held.setText('You have '+m.heldText()+' from the mine.');
-    for(let dy=-2;dy<=2;dy++)for(let dx=-3;dx<=3;dx++){
+    for(let dy=-RY;dy<=RY;dy++)for(let dx=-RX;dx<=RX;dx++){
       const gx=m.x+dx,gy=m.y+dy;if(gx<0||gy<0||gx>=MW||gy>=Hh)continue;
-      const c=gfx(10+dx+dy,OX,OY);c.setAlpha(Math.max(.3,1-Math.hypot(dx/3.8,dy/2.8)*.5));        // the torch fades with distance
+      const c=gfx(10+dx+dy,OX,OY);c.setAlpha(Math.max(.28,1-Math.hypot(dx/(RX+1),dy/(RY+1.5))*.6));        // the torch fades with distance
       if(g[gy][gx])slab(c,dx,dy,1,1,46*S/48,0x8a6a52,0,'stone');
       else{tile(c,dx,dy,(gx+gy)%2?0x7a6a52:0x72624b,null,gx+gy*1000,'stone');const it=M[gx+','+gy];if(it&&!(m.mine&it.bit)){const p=proj(dx+.5,dy+.5);gem(c,it,p)}}
       if(gx===0&&gy===1){const p=proj(dx+.5,dy+.5);txt(OX+p.x,OY+p.y-30,'EXIT',{fontSize:'18px',color:'#f3d77a',depth:11+dx+dy}).setOrigin(.5)}}
