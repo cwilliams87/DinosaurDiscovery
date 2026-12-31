@@ -15,16 +15,16 @@ const wrapMap=(o,show)=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,wra
 const classic={...bbcView,id:'classic',scenes:wrapMap(bbcView.scenes,display.bbc),
   ...wrapMap({title:bbcView.title,askDirection:bbcView.askDirection,interlude:bbcView.interlude,saveScreen:bbcView.saveScreen},display.bbc)};
 const modern={...classic,id:'modern',scenes:{...classic.scenes,...wrapMap(isoView.scenes,display.iso)},
-  askDirection:wrap(isoView.askDirection,display.iso),interlude:async()=>{},cancel:isoView.cancel};
+  askDirection:wrap(isoView.askDirection,display.iso),title:wrap(isoView.title,display.iso),saveScreen:wrap(isoView.saveScreen,display.iso),interlude:async()=>{},cancel:isoView.cancel};
 const views={classic,modern};
 
 // ---- the switch: takes effect at once on a map prompt (it holds no puzzle state), otherwise at the next scene ----
 let crt=localStorage.getItem('dd.crt')==='1';
-let pending=false,mode=localStorage.getItem('dd.mode')==='modern'?'modern':'classic';
+let pending=false,mode='classic';// always start in Classic; the switch is per visit (or #mode=modern for testing)
 const note=document.getElementById('note'),btns=[...document.querySelectorAll('#toggle button')];
 function paint(){btns.forEach(b=>b.classList.toggle('on',b.dataset.m===mode))}
 function setMode(m){
-  if(m===mode)return;mode=m;localStorage.setItem('dd.mode',m);paint();
+  if(m===mode)return;mode=m;paint();
   const shown=display.current==='iso'?'modern':'classic';
   pending=shown!==m;note.textContent=pending?'Switching\u2026':'';
   interrupt();
