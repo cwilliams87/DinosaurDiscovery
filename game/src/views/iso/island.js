@@ -66,7 +66,7 @@ async function tempPanel(lab){
 }
 // The incubator room. st: {egg,cry} colours (1..3) once inserted, lit, caption.
 function interior(lab,st){
-  reset();bg();drawRoom(IOX,IOY,{floor:[0xdfe4e8,0xcfd6dc],wall:[0x9fb2c6,0x8aa0b7],win:false});
+  reset();bg();drawRoom(IOX,IOY,{floor:[0xdfe4e8,0xcfd6dc],wall:[0x9fb2c6,0x8aa0b7],win:false,kind:'stone'});
   const x=3,y=1.7,w=2,d=1.5,h=100,m=gfx(x+y+w+d,IOX,IOY);
   slab(m,x,y,w,d,h,0xe9eef3);
   poly(m,[proj(x+.2,y+d,20),proj(x+w-.2,y+d,20),proj(x+w-.2,y+d,h-16),proj(x+.2,y+d,h-16)],0x8fd0e6,.8);

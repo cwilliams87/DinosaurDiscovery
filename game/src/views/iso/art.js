@@ -36,7 +36,8 @@ export function rock(g,x,y,col=0x8d8f93){
 // Place buildings on a grid footprint (x,y,w,d). Each kind is a simple recognisable silhouette.
 export function building(g,kind,x,y,w,d){
   const st={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a],lab:[0xe3e8ec,0x8a97a4]}[kind]||[0x9a7a5a,0x7c2f2f];
-  const U=S/48,h=(kind==='wreck'?26:56)*U,t=proj(x,y,h),f=proj(x,y+d,h),Wd=w*S;
+  const U=S/48,h=(kind==='wreck'?9:18)*PX,t=proj(x,y,h),f=proj(x,y+d,h),Wd=w*S;
+  if(sprite(g,`bld-${kind}-${String(w).replace('.','_')}x${String(d).replace('.','_')}`,t.x-2*PX,t.y-2*PX))return;   // pixel sprite (2 px margin for the outline)
   g.fillStyle(shade(st[0],.85));g.fillRect(f.x,f.y,Wd,h);                                   // front wall
   g.fillStyle(st[1]);g.fillRect(t.x,t.y,Wd,d*S);                                            // roof, seen from above
   g.fillStyle(shade(st[1],.8));for(let r=PX*4;r<d*S-PX;r+=PX*4)g.fillRect(t.x+PX,t.y+r,Wd-PX*2,PX);   // roof tile rows

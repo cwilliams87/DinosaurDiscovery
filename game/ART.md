@@ -10,16 +10,17 @@ Written with the `create-game-assets` workflow. Every sprite is placed pixel by 
 ## Visual system
 - One shared palette (`PAL` in `tools/pixlib.py`, about 60 colours): warm browns and sand, a four-step green, SNES-style blues, one red and one yellow-orange accent, greys.
 - Hard 1-px near-black outline (`#1b1420`) added automatically around every sprite, flat two- or three-tone shading, light from the top left, a soft ground shadow; no gradients, no anti-aliasing.
-- Floors are flat colour cells with a few speckle pixels (and the odd flower on grass) drawn in code; raised things (walls, buildings, shelves) are a light top and a darker front face, also drawn in code.
+- Floors and room walls are tileable 16x16 grey-scale textures (grass, dirt/sand, water, planks, stone, wall planks) that the game tints with each scene's colour, plus three flower sprites on grass; buildings are one pixel sprite per kind and footprint (roof from above, front wall below). Still drawn in code: the desert, swamp, tunnel and sea boards (their cells aren't a whole multiple of 16 px), the mine's rock walls, shelves and furniture blocks, and the room's side frame.
 - Exclusions: no text in sprites, no baked backgrounds.
 
 ## Pipeline
-`python tools/make-people.py` and `python tools/make-props.py` (run from `game/`, Pillow only, any order) write `public/sprites/*.png`, update `src/views/iso/spritemeta.js` and leave a preview sheet. `src/views/iso/sprites.js` loads the PNGs and attaches each to the art object a scene already draws; if one is missing, the old vector drawing in `art.js` is used.
+`python tools/make-people.py`, `python tools/make-props.py` and `python tools/make-world.py` (run from `game/`, Pillow only, any order) write `public/sprites/*.png`, update `src/views/iso/spritemeta.js` and leave a preview sheet. `src/views/iso/sprites.js` loads the PNGs and attaches each to the art object a scene already draws; if one is missing, the old vector drawing in `art.js` is used.
 
 ## Walk cycle
 `sprites.js` watches a walker's position: moving more than ~0.4 px a frame plays the stride (stand, step, stand, step at 110 ms) facing the dominant direction, and it stands again 240 ms after it stops. Scenes that scroll the world around a fixed player (the mine) call `pl.walkDir(dx,dy)` instead.
 
-## Manifest (31 sprites)
+## Manifest (65 sprites)
+- World (`make-world.py`): tile-grass/dirt/water/plank/stone/wall x4 variants each, flower-w/y/r, and buildings bld-shed-2x2, bld-museum-2x2, bld-mine-2x2, bld-mine-3x2_4, bld-hut-2x2, bld-lab-3x2_4, bld-wreck-2_2x2_2.
 - People (`make-people.py`): explorer x9 frames (facing down, up and right x standing / two strides; left is the right frame mirrored), librarian, hermit.
 - Props (`make-props.py`): tree, rock, palm, campfire, snake-green/teal/brown, rowboat, wreckhull, chest, chest-open, chart, babydino, and seven tool icons (compass, torch, rope, keys, watch, axe, bag; shown at 2x or 3x).
 

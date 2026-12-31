@@ -1,3 +1,4 @@
+import {sprite} from './sprites.js';
 // Top-down 3/4 projection (A Link to the Past / Harvest Moon): a grid cell is S x S screen pixels, +x is right, +y is down,
 // z lifts things up the screen. One "art pixel" is PX screen pixels, so a 16-px tile is 48 px on screen.
 export let S=48,PX=3;                 // live bindings: outdoor scenes switch to 64-px cells with setGrid(64), everything else uses 48
@@ -8,9 +9,15 @@ export const shade=(c,f)=>{const r=Math.min(255,((c>>16)&255)*f)|0,g=Math.min(25
 export function poly(g,pts,fill,alpha=1){g.fillStyle(fill,alpha);g.fillPoints(pts,true)}
 const hash=(x,y,k)=>(Math.imul(x*7919+k*104729,2654435761)^Math.imul(y*6271+k*1299721,2246822519))>>>0;
 // A flat floor cell with a few speckle "pixels" (same cell, same speckle; seed lets a scrolling view keep them still).
-export function tile(g,x,y,fill,line,seed){
+// Which tile texture a colour wants when the caller doesn't say: blue = water, green = grass, anything else = dirt/sand.
+const guess=f=>{const r=f>>16,g=(f>>8)&255,b=f&255;return b>r+25&&b>=g-10?'water':g>r+12&&g>=b+10?'grass':'dirt'};
+export function tile(g,x,y,fill,line,seed,kind){
   const p=proj(x,y),cx=seed==null?Math.floor(x):seed%1000,cy=seed==null?Math.floor(y):Math.floor(seed/1000);
   g.fillStyle(fill);g.fillRect(p.x,p.y,S,S);
+  kind=kind||guess(fill);                                                                       // the grey-scale pixel texture is tinted with the scene's colour
+  if(sprite(g,`tile-${kind}${hash(cx,cy,3)%4}`,p.x,p.y,{tint:shade(fill,1.08)})){
+    if(kind==='grass'&&hash(cx,cy,9)%7===0){const h=hash(cx,cy,10);sprite(g,'flower-'+'wyr'[h%3],p.x+(h%12+2)*PX,p.y+((h>>8)%11+4)*PX)}
+    return}
   for(let k=0;k<5;k++){const h=hash(cx,cy,k),ax=h%14,ay=(h>>8)%15;
     g.fillStyle(k<3?shade(fill,.88):shade(fill,1.12));g.fillRect(p.x+ax*PX,p.y+ay*PX,(k<3?2:1)*PX,PX)}
   if(((fill>>8)&255)>((fill>>16)&255)+20&&hash(cx,cy,9)%7===0){const h=hash(cx,cy,10),fx=p.x+(h%13+1)*PX,fy=p.y+((h>>8)%12+1)*PX;       // grass: a tiny flower

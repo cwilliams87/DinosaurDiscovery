@@ -42,7 +42,7 @@ export async function museum(){
   for(;;){
     reset();
     const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
-    drawRoom(OX,OY,{floor:[0xc9c2b0,0xb9b2a0],wall:[0x6a6f8f,0x585d7c]});
+    drawRoom(OX,OY,{floor:[0xc9c2b0,0xb9b2a0],wall:[0x6a6f8f,0x585d7c],kind:'stone'});
     shelf(OX,OY,.5,.05,5.0,.7);shelf(OX,OY,.05,.9,.7,6.2);
     const label=txt(0,0,'',{fontSize:'18px',backgroundColor:'#000000bb',padding:{x:8,y:4},depth:8500}).setVisible(false);
     BOOKS.forEach((n,i)=>{const[x,y]=POS[i],lift=i===sel?10:0,g=gfx(30+x+y,OX,OY);

@@ -1,0 +1,93 @@
+"""Pixel textures and buildings for the modern view: tileable 16x16 floor/wall tiles (grey-scale, tinted per scene by the game),
+three flower sprites, and one building sprite per kind and footprint. Run from game/:  python tools/make-world.py"""
+import sys,random;sys.path.insert(0,'tools')
+from PIL import Image
+from pixlib import Canvas,register,preview
+meta={};names=[]
+# ---- floor and wall tiles: values are brightness (255 = the scene's colour at full strength) ----------------------------
+def tile(name,fn,seed):
+    r=random.Random(seed);g=[[232]*16 for _ in range(16)]
+    fn(g,r);im=Image.new('RGBA',(16,16))
+    for y in range(16):
+        for x in range(16):v=max(0,min(255,g[y][x]));im.putpixel((x,y),(v,v,v,255))
+    im.save(f'public/sprites/{name}.png');meta[name]=[16,16,0,0,3];names.append(name)
+def put(g,x,y,v):
+    if 0<=x<16 and 0<=y<16:g[y][x]=v
+def grass(g,r):
+    for _ in range(6):
+        x,y=r.randrange(1,13),r.randrange(2,14);[put(g,x+a,y+b,196) for a,b in((0,0),(2,0),(1,1))];put(g,x+1,y-1,214)   # a tuft
+    for _ in range(5):put(g,r.randrange(16),r.randrange(16),255)
+    for _ in range(3):x,y=r.randrange(15),r.randrange(16);put(g,x,y,214);put(g,x+1,y,214)
+def dirt(g,r):
+    for _ in range(9):x,y=r.randrange(16),r.randrange(16);put(g,x,y,196);(put(g,x+1,y,204) if r.random()<.4 else None)
+    for _ in range(6):put(g,r.randrange(16),r.randrange(16),253)
+    x,y=r.randrange(2,12),r.randrange(2,14);[put(g,x+i,y,212) for i in range(3)]
+def water(g,r):
+    for k in range(3):
+        y=2+k*5+r.randrange(2);x=r.randrange(0,9);[put(g,(x+i)%16,y,255) for i in range(4)];[put(g,(x+i+2)%16,y+1,200) for i in range(3)]
+    for _ in range(4):put(g,r.randrange(16),r.randrange(16),245)
+def plank(g,r):
+    for y in (4,9,14):[put(g,x,y,170) for x in range(16)]
+    for row,y0 in enumerate((0,5,10)):
+        j=r.randrange(3,13);[put(g,j,y0+i,176) for i in range(4)];put(g,j+1,y0+1,250)
+        for _ in range(3):x=r.randrange(16);put(g,x,y0+1+r.randrange(3),210);put(g,(x+1)%16,y0+1+r.randrange(3),214)
+        put(g,0,y0+1,185);put(g,15,y0+2,185)
+def stone(g,r):
+    for y in(0,8):[put(g,x,y,176) for x in range(16)]
+    for x in(3,11):[put(g,x,y,182) for y in range(1,8)]
+    for x in(7,15):[put(g,x,y,182) for y in range(9,16)]
+    for x0,y0 in((4,1),(12,1),(8,9),(0,9)):put(g,x0,y0,253);put(g,x0+1,y0,250)
+    for _ in range(6):put(g,r.randrange(16),r.randrange(16),205)
+def wall(g,r):
+    for x in(3,7,11,15):[put(g,x,y,170) for y in range(16)]
+    for _ in range(8):x=r.randrange(16);y=r.randrange(14);put(g,x,y,208);put(g,x,y+1,208)
+    for x in(1,5,9,13):put(g,x,1,185);put(g,x,14,185);put(g,x+1,3,250)
+for kind,fn in(('grass',grass),('dirt',dirt),('water',water),('plank',plank),('stone',stone),('wall',wall)):
+    for v in range(4):tile(f'tile-{kind}{v}',fn,hash(kind)%999+v*17)
+# ---- flowers (not tinted) ---------------------------------------------------------------------------------------------------
+for n,col in(('w','W'),('y','J'),('r','D')):
+    c=Canvas(5,6,2,5);c.px(2,0,col);c.px(1,1,col);c.px(3,1,col);c.px(2,2,col);c.px(2,1,'Y' if n!='y' else 'A');c.px(2,3,'2');c.px(2,4,'2')
+    meta['flower-'+n]=c.save('flower-'+n);names.append('flower-'+n)
+# ---- buildings: a roof seen from above (the footprint, w x d cells) with the front wall hanging below it (18 px; 9 for the wreck) ---
+M=2;WH=18
+def roof(c,x,y,w,h,light,mid,dark,line):
+    for j in range(h):
+        for i in range(w):
+            c.px(x+i,y+j,light if i<w//2 else mid)
+    for j in range(2,h-1,3):
+        for i in range(w):
+            if (i+j)%4!=0:c.px(x+i,y+j,line if i<w//2 else dark)
+    c.rect(x,y+h-2,w,2,dark);c.rect(x+w//2,y,1,h,dark);c.rect(x,y,w,1,light)
+def front(c,x,y,w,h,base,shade_,line,planks=True):
+    c.rect(x,y,w,h,base);c.rect(x,y+h-2,w,2,shade_);c.rect(x,y,w,1,shade_)
+    if planks:
+        for i in range(2,w-1,4):c.rect(x+i,y+1,1,h-3,line)
+def door(c,cx,y,w,h,col,frame):
+    c.rect(cx-w//2-1,y-1,w+2,h+1,frame);c.rect(cx-w//2,y,w,h,col);c.px(cx+w//2-2,y+h//2,'Y')
+def window(c,x,y):
+    c.rect(x,y,5,5,'o');c.rect(x+1,y+1,3,3,'V');c.px(x+1,y+1,'Z');c.rect(x+2,y+1,1,3,'o');c.rect(x+1,y+2,3,1,'o')
+def building(kind,w,d):
+    wc,dc=round(w*16),round(d*16);wh=9 if kind=='wreck' else WH
+    c=Canvas(wc+2*M,dc+wh+2*M,0,0);fy=M+dc;cx=M+wc//2
+    if kind=='shed':
+        roof(c,M,M,wc,dc,'D','F','d','F');front(c,M,fy,wc,wh,'T','t','o');door(c,cx-4,fy+wh-11,6,11,'r','o');window(c,M+wc-11,fy+4)
+    elif kind=='museum':
+        roof(c,M,M,wc,dc,'7','6','m','6');front(c,M,fy,wc,wh,'+','-','-',False)
+        for px_ in(M+2,M+wc-4):c.rect(px_,fy+1,2,wh-2,'W');c.rect(px_,fy+wh-2,2,2,'w')
+        door(c,cx,fy+wh-12,8,12,'r','o');window(c,M+6,fy+4);window(c,M+wc-12,fy+4)
+    elif kind=='mine':
+        roof(c,M,M,wc,dc,'6','m','g','m');front(c,M,fy,wc,wh,'7','6','6',False)
+        for j in range(2,wh-2,5):
+            for i in range(0 if (j//5)%2 else 3,wc,6):c.rect(M+i,fy+j,1,3,'6')
+        c.rect(cx-6,fy+wh-13,12,13,'H');c.rect(cx-5,fy+wh-12,10,12,'K');c.rect(cx-6,fy+wh-14,12,2,'T');c.px(cx+7,fy+4,'J');c.px(cx+7,fy+5,'A')
+    elif kind=='hut':
+        roof(c,M,M,wc,dc,'y','C','0','0');front(c,M,fy,wc,wh,'M','m','m');door(c,cx,fy+wh-10,6,10,'r','o')
+    elif kind=='lab':
+        roof(c,M,M,wc,dc,'8','w','7','7');c.rect(M+3,M+3,5,4,'V');c.rect(M+wc-9,M+4,5,4,'V');c.px(cx,M+1,'D');c.rect(cx,M-1,1,3,'6')
+        front(c,M,fy,wc,wh,'8','w','w',False);c.rect(M,fy+4,wc,2,'V');door(c,cx,fy+wh-12,8,12,'6','7');window(c,M+5,fy+9) if False else None
+    else:  # wreck: a beached hull seen from above
+        roof(c,M,M,wc,dc,'0','t','o','o');front(c,M,fy,wc,wh,'t','o','r');c.rect(cx-1,M+2,2,dc-4,'r')
+    c.outline();return c
+for kind,w,d in(('shed',2,2),('museum',2,2),('mine',2,2),('mine',3,2.4),('hut',2,2),('lab',3,2.4),('wreck',2.2,2.2)):
+    key=f"bld-{kind}-{str(w).replace('.','_')}x{str(d).replace('.','_')}";meta[key]=building(kind,w,d).save(key);names.append(key)
+register(meta);preview(names,'world-preview.png',4);print(len(names),'sprites')

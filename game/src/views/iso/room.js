@@ -1,13 +1,14 @@
 import {proj,tile,slab,shade,S,PX,OUT} from './proj.js';
+import {sprite} from './sprites.js';
 import {gfx} from './scene.js';
 // Shared interior, seen from above: floor, the back wall as a band above it (with window and door), thick side walls.
-export function drawRoom(OX,OY,{N=8,floor=[0xb98a5a,0xa97b4d],wall=[0x8a6038,0x76502d],win=true}={}){
-  const f=gfx(-1000,OX,OY),Hh=130,Wd=N*S,T=24;
-  for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(f,x,y,(x+y)%2?floor[0]:floor[1]);
+export function drawRoom(OX,OY,{N=8,floor=[0xb98a5a,0xa97b4d],wall=[0x8a6038,0x76502d],win=true,kind='plank'}={}){
+  const f=gfx(-1000,OX,OY),Hh=144,Wd=N*S,T=24;
+  for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(f,x,y,(x+y)%2?floor[0]:floor[1],null,undefined,kind);
   const wr=gfx(-900,OX,OY);
-  wr.fillStyle(wall[1]);wr.fillRect(-T,-Hh-T,Wd+2*T,Hh+T+Wd+T);                                   // outer frame (side + bottom walls)
+  const fr=gfx(-1100,OX,OY);fr.fillStyle(wall[1]);fr.fillRect(-T,-Hh-T,Wd+2*T,Hh+T+Wd+T);          // outer frame (side + bottom walls), under the floor
   wr.fillStyle(wall[0]);wr.fillRect(0,-Hh,Wd,Hh);                                                // back wall face
-  for(let x=PX*4;x<Wd;x+=PX*8){wr.fillStyle(shade(wall[0],.84));wr.fillRect(x,-Hh,PX,Hh)}         // planks
+  for(let r=0;r<Hh/S;r++)for(let k=0;k<N;k++)sprite(wr,'tile-wall'+(k+r)%4,k*S,-Hh+r*S,{tint:shade(wall[0],1.08)});   // plank wall
   wr.fillStyle(shade(wall[0],.7));wr.fillRect(0,-PX*3,Wd,PX*3);
   wr.lineStyle(PX,OUT,1);wr.strokeRect(-T,-Hh-T,Wd+2*T,Hh+T+Wd+T);wr.strokeRect(0,-Hh,Wd,Hh+Wd);
   if(win){const a=proj(2.4,0,105),b=proj(4.2,0,50);wr.fillStyle(0x9fd2e6);wr.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);
