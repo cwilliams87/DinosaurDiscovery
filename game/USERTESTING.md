@@ -18,7 +18,7 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 
 ## 1. Title screen — Classic — Bug [x]
 **Reported:** The magenta icons should be brontosauruses slowly walking left to right, with a basic footstep sound on each step, as in the original.
-**Fix:** The brontosauruses now walk left to right (wrapping round) with an alternating low thud per step, until SPACE is pressed. Retest feedback: the first shape didn't look like a brontosaurus, so the sprite is now taken pixel for pixel from a screenshot of the original title screen (magenta body, yellow outline, black eye), at 2x, with the original's spacing.
+**Fix:** The brontosauruses now walk left to right (wrapping round) with an alternating low thud per step, until SPACE is pressed. Retest feedback: the first shape didn't look like a brontosaurus, so the sprite is now taken pixel for pixel from a screenshot of the original title screen (magenta body, yellow outline, black eye), at 2x, with the original's spacing. Second retest: the tree didn't match either, so it is now copied the same way (black outline, magenta leaves, black trunk and base line).
 **Files:** `src/views/bbc/title.js`
 
 ## 2. Opening questions — Classic — Bug [x]
