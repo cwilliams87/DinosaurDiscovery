@@ -1,6 +1,6 @@
 # Dinosaur Discovery — browser rebuild
 
-Open `index.html` in any modern browser (no build step, no dependencies). Keyboard only.
+Run: `npm install`, then `npm run dev` (or `npm run build` and serve `dist/`). Tests: `npm test`. Keyboard only.
 
 | Key | Use |
 |---|---|
@@ -9,8 +9,23 @@ Open `index.html` in any modern browser (no build step, no dependencies). Keyboa
 | SPACE | continue |
 | ESC | save and show your game number (saved in the browser's localStorage; choose "C" at the start to continue) |
 
-`rules.js` holds the pure rules (tide formula, item limits, lab outcome, per-game parameters); `node test_rules.js` checks
-them against facts decoded from the original BBC BASIC and the printed tide table. `game.js` is the canvas UI.
+## Layout (Phaser 4 + Vite)
+```
+src/data/    game content shared by every view: items, word lists, map graph (MOVES/REVEAL), sea grid, hermit/museum/lab text
+src/core/    rules.js (tides, items, lab), puzzles.js (pure generators), state.js (G, saves), loop.js (view-independent game flow)
+src/views/bbc/   the classic look: 640x512 canvas, 40x32 text cells, MODE 1 palette; one file per scene in scenes/
+src/views/iso/   the modern look: 1280x720 top-down 16-bit scenes in the style of A Link to the Past / Harvest Moon (pixel sprites in `public/sprites`, drawn pixel by pixel by `tools/make-people.py` and `tools/make-props.py`, see `ART.md`; floors, walls and buildings are drawn in code); shed (+word search), museum, hermit, forest, snakes, cliff, quicksand, wreck, island, desert, swamp, mine, tunnel, sea and the junction map so far; everything else uses the classic scene
+src/views/display.js   which renderer is on screen (resizes the canvas, fades between them)
+src/main.js  boots Phaser, shows the BBC canvas, runs core/loop.js with the active view
+```
+**Switching:** the Classic/Modern button (top right) or F2, at any time. On a map prompt it switches at once; inside a scene the scene is interrupted and re-run in the other view. Puzzle state (word search, code, quicksand word, desert/swamp/mine/tunnel/sea position, incubator contents, ...) lives in `core/session.js`, so the new view carries on where the old one stopped and skips the scene's intro. Typed-in answers for the forest, cliff and snakes restart from their first letter (the puzzle itself is kept).
+
+**CRT option:** a CRT button (left of the mode switch, Classic view only, off by default, remembered) adds scanlines, a soft screen edge and a slight barrel curve to the classic picture. It is three built-in Phaser filters on the classic image (`setCrt` in `src/main.js`), nothing in the game logic.
+
+A **view** is `{id, scenes:{name:async()=>...}, title, askDirection, interlude, saveScreen}`. `core/loop.js` reads the active view
+before every scene, so a second (16-bit top-down) view can be switched in at scene boundaries without touching data or rules.
+Debug: `#scene=mine&T=127&seed=3&P=11&reg=all` runs one scene; `&keys=A,B` pre-queues keys.
+
 Each new game picks a random seed → date, temperature, colours, 3-letter lab code and the 30/60-minute rule, all found in-game
 (museum, desert tombstone), exactly as in the original. The solution is in `../archive/docs/02-walkthrough.md`.
 
