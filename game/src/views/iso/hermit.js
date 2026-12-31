@@ -30,7 +30,7 @@ export async function hermit(){
   const k=await ask({title:'You meet a hermit',text:'As you walk along the track, you meet a hermit.\n\nDo you want to talk to him, or go back to the junction?',options:{T:'Talk to the hermit',R:'Return to the junction'}});
   if(k==='R')return;
   for(const page of HERMIT_PAGES){
-    const a=await ask({title:'You are talking to the hermit',text:reflow(page),options:{Y:'Go on listening',N:"That's enough"}});
+    const a=await ask({title:'You are talking to the hermit',text:reflow(page),options:{Y:'Go on listening',N:"That's enough"},type:true});
     if(a==='N')return;
   }
   const tired='\n\nThe hermit says he is tired, and he asks you to leave.',T='You are talking to the hermit',ok={SPACE:'Continue'};
