@@ -83,7 +83,7 @@ export async function say(text,{title='',wait='Press SPACE or click to continue'
 }
 // A dialogue panel with answer buttons; answered by clicking a button or pressing its key. Returns the option key.
 // options: {Y:'Yes'}; icons: {key:itemIndex} draws that tool's icon on the button; at: 'right' | 'bottom'.
-export async function ask({title='',text='',options,icons={},at='right',size=22}){
+export async function ask({title='',text='',options,icons={},at='right',size=22,type=false}){
   const close=scope(),D=9000,keys=Object.keys(options),right=at==='right',w=right?450:860,x=right?W-w-24:(W-w)/2;
   const body=txt(x+28,0,text,{fontSize:size+'px',wordWrap:{width:w-56},lineSpacing:6,depth:D+3});
   const th=text?body.height+18:0,titleH=title?46:0,bh=48,gap=10,bw=right?w-56:(w-56-gap*(keys.length-1))/keys.length;
@@ -100,10 +100,14 @@ export async function ask({title='',text='',options,icons={},at='right',size=22}
     if(k.length===1)txt(bx+bw-14,by+bh/2,k,{fontSize:'16px',color:'#f3d77a',depth:D+3}).setOrigin(1,.5);
     zone(bx+bw/2,by+bh/2,bw,bh,()=>post({opt:k}),()=>draw(true),()=>draw(false));
   });
+  let tw=null;
+  if(type){let n=0;body.setText('');// layout above was measured on the full text, so the panel does not jump
+    tw=iso.scene.time.addEvent({delay:28,loop:true,callback:()=>{n++;body.setText(text.slice(0,n));if(/\S/.test(text[n-1])&&n%2)beep(130+Math.random()*90,28);if(n>=text.length){tw.remove();tw=null}}})}
   try{for(;;){const ev=await next(),k=ev.opt??ev.k;
+    if(tw&&(k==='SPACE'||k==='ENTER')){tw.remove();tw=null;body.setText(text);continue}// first press shows the rest of the text
     if(keys.includes(k))return k;
     if(keys.length===1&&(ev.k==='ENTER'||ev.k==='SPACE'))return keys[0]}}
-  finally{close()}
+  finally{if(tw)tw.remove();close()}
 }
 // Pick one of the carried items to use (the classic useItem). Returns its ITEMS index, or -1 for none / nothing carried.
 export async function chooseItem(text,{title='Which one will you use?'}={}){
