@@ -13,6 +13,7 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 | 4 | Both | Game start | Ask | [x] |
 | 5 | Modern | Opening menus, UI and map | Improvement | [x] |
 | 6 | Both | Mode switch on the title screen | Bug | [x] |
+| 7 | Modern | Explored-area map | Improvement | [x] |
 
 ---
 
@@ -46,3 +47,8 @@ Classic mode is kept true to the 1985 original (bug fixes only); Modern mode is 
 **Reported:** Clicking "Modern" on the title screen does nothing and the page stays on "Switching…".
 **Fix:** The switch only knew about map prompts and running scenes, so the title and opening menus ignored it. They now restart in the chosen view when you switch (they hold no game state). Also stopped the Modern title's dinosaurs from walking on after a switch.
 **Files:** `src/core/loop.js`, `src/views/iso/title.js`
+
+## 7. Explored-area map — Modern — Improvement [x]
+**Reported:** The game map in Modern mode has not been updated and still shows in the old style.
+**Fix:** The map panel on the junction screen and the atlas in the museum were still the Classic red, yellow and blue bitmap. They now use the same map data as a parchment chart: brown ink, green explored land, blue sea, a dark frame, crisp pixels and a red "you are here" cross. Classic's map is unchanged. The map drawing code takes an optional canvas and palette so both views share it.
+**Files:** `src/views/bbc/map.js`, `src/views/iso/map.js`, `src/views/iso/museum.js`
