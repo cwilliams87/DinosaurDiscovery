@@ -2,21 +2,21 @@ import {G,see} from '../../core/state.js';
 import {canOpenChest,openChest} from '../../core/actions.js';
 import {good} from '../bbc/engine.js';
 import {tile} from './proj.js';
-import {proj} from './proj.js';
+import {proj,setGrid} from './proj.js';
 import {explorer,wreckHull,chestArt,chartArt} from './art.js';
 import {W,H,iso,gfx,txt,zone,post,reset,ask,chooseItem,tween} from './scene.js';
 
-const OX=200,OY=70,N=8;
+const OX=150,OY=130,N=8;
 function scene(){
-  reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
+  reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const g=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(g,x,y,y<2?((x+y)%2?0x3a79b8:0x3470ae):((x+y)%2?0xe6d59a:0xdac98c),0x8a7a4a);
-  const wc=proj(4,4),hull=gfx(20,OX+wc.x,OY+wc.y-6);wreckHull(hull);
-  const chest=gfx(22,OX+wc.x-16,OY+wc.y-44),paint=open=>{chest.clear();chestArt(chest,open)};paint(!G.K);
-  zone(OX+wc.x-16,OY+wc.y-44,110,90,()=>post({opt:'T'}));
+  const wc=proj(4,4),hull=gfx(20,OX+wc.x,OY+wc.y-8);wreckHull(hull);
+  const chest=gfx(22,OX+wc.x-21,OY+wc.y-59),paint=open=>{chest.clear();chestArt(chest,open)};paint(!G.K);
+  zone(OX+wc.x-21,OY+wc.y-59,150,120,()=>post({opt:'T'}));
   const p=proj(6.2,6),pl=gfx(30,OX+p.x,OY+p.y);explorer(pl);
   txt(30,24,'Inside the wreck is an old sea chest.',{fontSize:'30px',color:'#f3d77a'});
-  return{paint,at:{x:OX+wc.x-16,y:OY+wc.y-44}};
+  return{paint,at:{x:OX+wc.x-21,y:OY+wc.y-59}};
 }
 export async function wreck(){
   see('wreck');const S=scene();

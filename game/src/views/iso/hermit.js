@@ -4,13 +4,13 @@ import {hermitStatus,hermitTrade} from '../../core/actions.js';
 import {mulberry} from '../../core/rules.js';
 import {good} from '../bbc/engine.js';
 import {tile,slab} from './proj.js';
-import {proj} from './proj.js';
+import {proj,setGrid} from './proj.js';
 import {explorer,hermit as hermitArt,campfire,tree,building} from './art.js';
 import {W,H,iso,gfx,txt,reset,ask,reflow,tween} from './scene.js';
 
-const OX=198,OY=90,N=8;
+const OX=150,OY=130,N=8;
 function scene(){
-  reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
+  reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const ground=gfx(-1000,OX,OY),path=new Set();
   for(let x=0;x<N;x++)path.add(x+',4');for(let y=1;y<4;y++)path.add('5,'+y);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(ground,x,y,path.has(x+','+y)?0xc9a36a:((x+y)%2?0x6fae4f:0x63a047),0x203018);
@@ -18,7 +18,7 @@ function scene(){
   for(const[x,y]of[[1,0],[3,1],[0,2],[2,6],[1,7],[4,7],[7,6],[7,2],[6,7],[0,5],[3,5.5],[7.4,0.4]]){const g=gfx(x+y+1,OX,OY);tree(g,x+.5,y+.5,[0x3f8f3f,0x347a37,0x4a9a45][Math.floor(rnd()*3)])}
   const hut=gfx(5+0+2+2,OX,OY);building(hut,'hut',5,.2,2,2);
   const fire=gfx(4.4+5.2+2,OX,OY);campfire(fire,4.4,5.4);
-  const glow=gfx(4.4+5.2+1.5,OX+proj(4.4,5.4).x,OY+proj(4.4,5.4).y-16);glow.fillStyle(0xffa63a,.18);glow.fillCircle(0,0,60);
+  const glow=gfx(4.4+5.2+1.5,OX+proj(4.4,5.4).x,OY+proj(4.4,5.4).y-21);glow.fillStyle(0xffa63a,.18);glow.fillCircle(0,0,80);
   iso.scene.tweens.add({targets:glow,alpha:.4,yoyo:true,repeat:-1,duration:350});
   const h=gfx(5.5+5.5+2,OX+proj(5.6,5.0).x,OY+proj(5.6,5.0).y);hermitArt(h);
   const pl=gfx(1+4.5+2,OX+proj(1.4,4.5).x,OY+proj(1.4,4.5).y);explorer(pl);

@@ -4,22 +4,22 @@ import {createLab,LAB_ERR,stepLetter,codeOk} from '../../core/lab.js';
 import {LAB_MSG} from '../../data/text.js';
 import {COLNAME} from '../../data/items.js';
 import {good,beep,sleep} from '../bbc/engine.js';
-import {tile,slab,proj,poly} from './proj.js';
+import {tile,slab,proj,poly,setGrid} from './proj.js';
 import {explorer,building,palm,rowboat,babyDino} from './art.js';
 import {drawRoom} from './room.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,ask,gameOver,reflow,tween,scope} from './scene.js';
 
-const IOX=238,IOY=215,OX=200,OY=70,N=8,COLS={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
+const IOX=238,IOY=215,OX=150,OY=130,N=8,COLS={1:0xf0e050,2:0x58c85a,3:0x9a5ad8};
 const bg=()=>{const b=gfx(-2000);b.fillStyle(0x14231b);b.fillRect(0,0,W,H)};
 
 function outside(){
-  reset();bg();const g=gfx(-1000,OX,OY);
+  reset();setGrid(64);bg();const g=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(g,x,y,y>5.5||x<.5?((x+y)%2?0x3a79b8:0x3470ae):((x+y)%2?0xe6d59a:0xdac98c),0x8a7a4a);
   for(const[x,y]of[[.8,.6],[6.6,.8],[7.2,3.2],[.6,3.6],[6.8,5.2]]){const p=gfx(x+y+1,OX,OY);palm(p,x+.5,y+.5)}
   const lab=gfx(3+.8+3+2.4,OX,OY);building(lab,'lab',3,.8,3,2.4);
-  const door=proj(4.5,3.2,0),kp=gfx(20,OX+door.x+30,OY+door.y-30);kp.fillStyle(0x2a2f36);kp.fillRoundedRect(-9,-14,18,28,3);kp.fillStyle(0x58e08a);for(let i=0;i<6;i++)kp.fillRect(-5+(i%2)*6,-10+Math.floor(i/2)*8,4,4);
-  zone(OX+door.x,OY+door.y-20,70,70,()=>post({opt:'T'}));
-  const bp=proj(1.4,6.3),boat=gfx(25,OX+bp.x,OY+bp.y);rowboat(boat);zone(OX+bp.x,OY+bp.y,130,50,()=>post({opt:'R'}));
+  const door=proj(4.5,3.2,0),kp=gfx(20,OX+door.x+40,OY+door.y-40);kp.setScale(4/3);kp.fillStyle(0x2a2f36);kp.fillRoundedRect(-9,-14,18,28,3);kp.fillStyle(0x58e08a);for(let i=0;i<6;i++)kp.fillRect(-5+(i%2)*6,-10+Math.floor(i/2)*8,4,4);
+  zone(OX+door.x,OY+door.y-26,92,92,()=>post({opt:'T'}));
+  const bp=proj(1.4,6.3),boat=gfx(25,OX+bp.x,OY+bp.y);rowboat(boat);zone(OX+bp.x,OY+bp.y,170,66,()=>post({opt:'R'}));
   const p=proj(3.4,4.8),pl=gfx(30,OX+p.x,OY+p.y);explorer(pl);
   txt(30,24,'The laboratory island',{fontSize:'30px',color:'#f3d77a'});
 }

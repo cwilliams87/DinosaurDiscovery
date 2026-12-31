@@ -4,6 +4,7 @@ import {key,cancelKey} from '../bbc/engine.js';
 import {CANCEL,G} from '../../core/state.js';
 import {ITEMS,BIT} from '../../data/items.js';
 import {drawIcon} from './art.js';
+import {setGrid} from './proj.js';
 import {beep} from '../bbc/engine.js';
 
 export const W=1280,H=720,FONT='"Segoe UI",Roboto,Arial,sans-serif';
@@ -28,7 +29,7 @@ export function next(){
 }
 // ---- object helpers: everything created here is destroyed by reset() ----
 const track=o=>{iso.objs.push(o);return o};
-export function reset(){iso.objs.forEach(o=>o.destroy());iso.objs=[];iso.scene.tweens.killAll()}
+export function reset(){iso.objs.forEach(o=>o.destroy());iso.objs=[];iso.scene.tweens.killAll();setGrid(48)}
 export const gfx=(depth=0,x=0,y=0)=>track(iso.scene.add.graphics({x,y})).setDepth(depth);
 export const txt=(x,y,s,o={})=>track(iso.scene.add.text(x,y,s,{fontFamily:FONT,fontSize:'20px',color:'#f4efe0',resolution:2,...o})).setDepth(o.depth??8000);
 export function zone(x,y,w,h,onDown,over,out){

@@ -4,21 +4,41 @@ META={}
 def w(name,width,height,tx,ty,body,defs=''):
     META[name]=[width,height,tx,ty]
     open(name+'.svg','w',encoding='utf8').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs>{defs}</defs><g transform="translate({tx} {ty})">{body}</g></svg>\n')
-def explorer(name,coat1,coat2,hat,glasses):
+def explorer(name,coat1,coat2,hat,glasses,view='d',step=0):
+    """view: d = facing the camera, u = back, s = facing right (flip for left). step: 0 standing, 1/2 = the two stride frames."""
     defs=f'<linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="{coat1}"/><stop offset="1" stop-color="{coat2}"/></linearGradient><linearGradient id="p" x1="0" x2="1"><stop offset="0" stop-color="#4f70a8"/><stop offset="1" stop-color="#2d4a7a"/></linearGradient>'
     b='<ellipse cx="0" cy="2" rx="17" ry="5.5" fill="#000" opacity=".22"/>'
-    b+='<path d="M-9 -20h7v19h-9z M2 -20h7v19h-7z" fill="url(#p)"/><rect x="-11" y="-5" width="10" height="6" rx="2.5" fill="#3a2614"/><rect x="1" y="-5" width="10" height="6" rx="2.5" fill="#3a2614"/>'
-    b+='<rect x="-17" y="-43" width="6" height="22" rx="3" fill="#b88c3a"/><rect x="11" y="-43" width="6" height="22" rx="3" fill="#b88c3a"/><circle cx="-14" cy="-20" r="3.2" fill="#f2cba0"/><circle cx="14" cy="-20" r="3.2" fill="#f2cba0"/>'
-    b+='<path d="M-12 -40q0-6 6-7h12q6 1 6 7v24h-24z" fill="url(#c)" stroke="#5a4418" stroke-width="1"/>'
-    b+='<rect x="-12" y="-24" width="24" height="3.6" fill="#4a3216"/><rect x="-2" y="-24.5" width="4.5" height="4.6" rx="1" fill="#e0b020"/>'
-    b+='<path d="M-9 -45L10 -22" stroke="#5a3d1c" stroke-width="3.6"/><rect x="5" y="-27" width="9" height="9" rx="2" fill="#6a4a22"/>'
-    b+='<rect x="-3" y="-51" width="6" height="6" fill="#e3b080"/><circle cx="0" cy="-54" r="9" fill="#f2cba0"/>'
-    b+='<circle cx="-3.4" cy="-54" r="1.2" fill="#2a1a10"/><circle cx="3.4" cy="-54" r="1.2" fill="#2a1a10"/><path d="M-3 -50q3 2.5 6 0" stroke="#a0603a" stroke-width="1.2" fill="none"/>'
-    if hat: b+='<ellipse cx="0" cy="-60" rx="16" ry="4.4" fill="#7a5a2a"/><path d="M-9 -60q0-10 9-10t9 10z" fill="#8f6c35"/><rect x="-9" y="-63.5" width="18" height="3" fill="#4a3216"/>'
+    lift=lambda k:5 if step==k else 0          # front/back: the raised leg is shorter
+    if view in 'du':
+        for x,k in((-9,1),(2,2)):
+            b+=f'<rect x="{x}" y="-20" width="7" height="{19-lift(k)}" fill="url(#p)"/><rect x="{x-1}" y="{-5-lift(k)}" width="10" height="6" rx="2.5" fill="#3a2614"/>'
+        sw=lambda k:{0:0,1:(3 if k==1 else -3),2:(-3 if k==1 else 3)}[step]   # arms swing against the legs
+        b+=f'<rect x="-17" y="{-43+sw(1)}" width="6" height="22" rx="3" fill="#b88c3a"/><rect x="11" y="{-43+sw(2)}" width="6" height="22" rx="3" fill="#b88c3a"/>'
+        b+=f'<circle cx="-14" cy="{-20+sw(1)}" r="3.2" fill="#f2cba0"/><circle cx="14" cy="{-20+sw(2)}" r="3.2" fill="#f2cba0"/>'
+        b+='<path d="M-12 -40q0-6 6-7h12q6 1 6 7v24h-24z" fill="url(#c)" stroke="#5a4418" stroke-width="1"/><rect x="-12" y="-24" width="24" height="3.6" fill="#4a3216"/>'
+        if view=='d':
+            b+='<rect x="-2" y="-24.5" width="4.5" height="4.6" rx="1" fill="#e0b020"/><path d="M-9 -45L10 -22" stroke="#5a3d1c" stroke-width="3.6"/><rect x="5" y="-27" width="9" height="9" rx="2" fill="#6a4a22"/>'
+        else:
+            b+='<rect x="-9" y="-42" width="18" height="18" rx="3" fill="#6a4a22"/><rect x="-9" y="-30" width="18" height="2.5" fill="#4a3216"/>'
+        b+='<rect x="-3" y="-51" width="6" height="6" fill="#e3b080"/><circle cx="0" cy="-54" r="9" fill="#f2cba0"/>'
+        if view=='d':
+            b+='<circle cx="-3.4" cy="-54" r="1.2" fill="#2a1a10"/><circle cx="3.4" cy="-54" r="1.2" fill="#2a1a10"/><path d="M-3 -50q3 2.5 6 0" stroke="#a0603a" stroke-width="1.2" fill="none"/>'
+        else: b+='<path d="M-9 -54a9 9 0 0 1 18 0q0 6-9 6t-9-6z" fill="#6a3d22"/>'
+    else:   # side view, facing right
+        fx={0:(0,0),1:(-8,7),2:(7,-8)}[step]       # foot x of the back leg and front leg
+        for x,c in((fx[0],'#2d4a7a'),(fx[1],'#4f70a8')):
+            b+=f'<path d="M-3 -20h7L{x+5} -2h-7z" fill="{c}"/><rect x="{x-3}" y="-5" width="11" height="6" rx="2.5" fill="#3a2614"/>'
+        sw={0:0,1:-6,2:6}[step]
+        b+='<rect x="-8" y="-43" width="14" height="24" rx="4" fill="url(#c)" stroke="#5a4418" stroke-width="1"/><rect x="-8" y="-24" width="14" height="3.6" fill="#4a3216"/><rect x="-12" y="-40" width="7" height="14" rx="2" fill="#6a4a22"/>'
+        b+=f'<path d="M-1 -42 q{sw} 12 {sw} 22" stroke="#b88c3a" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="{-1+sw}" cy="-19" r="3.2" fill="#f2cba0"/>'
+        b+='<rect x="-3" y="-51" width="6" height="6" fill="#e3b080"/><circle cx="0" cy="-54" r="9" fill="#f2cba0"/><circle cx="4.4" cy="-54" r="1.3" fill="#2a1a10"/><path d="M8 -53l3 2l-3 1" fill="#e3a070"/>'
+    if hat:
+        b+='<ellipse cx="0" cy="-60" rx="16" ry="4.4" fill="#7a5a2a"/><path d="M-9 -60q0-10 9-10t9 10z" fill="#8f6c35"/><rect x="-9" y="-63.5" width="18" height="3" fill="#4a3216"/>'
     else: b+='<path d="M-9 -58q0-10 9-10t9 10q-5-4-9-4t-9 4z" fill="#6a3d22"/><circle cx="0" cy="-70" r="3.5" fill="#6a3d22"/>'
-    if glasses: b+='<circle cx="-3.6" cy="-54" r="3.4" fill="#cfe8ff" fill-opacity=".5" stroke="#222" stroke-width="1.4"/><circle cx="3.6" cy="-54" r="3.4" fill="#cfe8ff" fill-opacity=".5" stroke="#222" stroke-width="1.4"/>'
+    if glasses and view=='d': b+='<circle cx="-3.6" cy="-54" r="3.4" fill="#cfe8ff" fill-opacity=".5" stroke="#222" stroke-width="1.4"/><circle cx="3.6" cy="-54" r="3.4" fill="#cfe8ff" fill-opacity=".5" stroke="#222" stroke-width="1.4"/>'
     w(name,44,80,22,74,b,defs)
-explorer('explorer','#dcb55f','#a98430',True,False)
+for v in 'dus':
+    for st in (0,1,2): explorer(f'explorer-{v}{st}','#dcb55f','#a98430',True,False,v,st)
 explorer('librarian','#8a62ac','#5f3f82',False,True)
 w('tree',52,116,26,104,
  '<ellipse cx="0" cy="0" rx="23" ry="9" fill="#000" opacity=".22"/><path d="M-5 0l1-34h8l1 34z" fill="#7a5632"/>'

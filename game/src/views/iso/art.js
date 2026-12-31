@@ -19,7 +19,7 @@ export function drawIcon(g,i,cx,cy,s=1){
 }
 // A small explorer drawn standing at screen (0,0) in the graphics' local space.
 export function explorer(g,o={}){
-  if(sprite(g,o.glasses?'librarian':'explorer',0,0,o.coat!=null&&!o.glasses?{tint:o.coat}:{}))return;
+  if(o.glasses?sprite(g,'librarian'):sprite(g,'explorer-d0',0,0,{walk:'explorer'}))return;
   g.fillStyle(0x000000,.28);g.fillEllipse(0,2,34,14);
   g.fillStyle(0x3b5a8c);g.fillRect(-8,-18,6,18);g.fillRect(2,-18,6,18);
   g.fillStyle(o.coat??0xc8a24a);g.fillRoundedRect(-11,-44,22,28,6);
@@ -36,16 +36,16 @@ export function rock(g,x,y,col=0x8d8f93){
 // Place buildings on a grid footprint (x,y,w,d). Each kind is a simple recognisable silhouette.
 export function building(g,kind,x,y,w,d){
   const st={shed:[0x9a5a3a,0x7c2f2f],museum:[0xd9cfb3,0x6a6f8f],mine:[0x6f6a63,0x3b3835],wreck:[0x6b4a2a,0x6b4a2a],hut:[0x8a7a5a,0x5a4a2a],lab:[0xe3e8ec,0x8a97a4]}[kind]||[0x9a7a5a,0x7c2f2f];
-  const h=kind==='wreck'?26:56,t=proj(x,y,h),f=proj(x,y+d,h),Wd=w*S;
+  const U=S/48,h=(kind==='wreck'?26:56)*U,t=proj(x,y,h),f=proj(x,y+d,h),Wd=w*S;
   g.fillStyle(shade(st[0],.85));g.fillRect(f.x,f.y,Wd,h);                                   // front wall
   g.fillStyle(st[1]);g.fillRect(t.x,t.y,Wd,d*S);                                            // roof, seen from above
   g.fillStyle(shade(st[1],.8));for(let r=PX*4;r<d*S-PX;r+=PX*4)g.fillRect(t.x+PX,t.y+r,Wd-PX*2,PX);   // roof tile rows
   g.fillStyle(shade(st[1],1.2));g.fillRect(t.x,t.y,Wd,PX*2);
   g.fillStyle(shade(st[1],.6));g.fillRect(f.x-PX,f.y-PX*2,Wd+PX*2,PX*2);                    // eave
   g.lineStyle(PX,OUT,1);g.strokeRect(t.x,t.y,Wd,d*S+h);
-  const door=proj(x+w*.5,y+d,0);g.fillStyle(0x201510);g.fillRect(door.x-15,door.y-40,30,40);g.lineStyle(PX,OUT);g.strokeRect(door.x-15,door.y-40,30,40);
-  if(kind==='mine'){g.fillStyle(0x8b6a3a);g.fillRect(door.x-21,door.y-46,6,46);g.fillRect(door.x+15,door.y-46,6,46);g.fillRect(door.x-21,door.y-52,42,6)}
-  if(kind==='wreck'){const m=proj(x+w/2,y+d/2,26);g.lineStyle(5,0x4a331c);g.lineBetween(m.x,m.y,m.x+12,m.y-70)}
+  const door=proj(x+w*.5,y+d,0);g.fillStyle(0x201510);g.fillRect(door.x-15*U,door.y-40*U,30*U,40*U);g.lineStyle(PX,OUT);g.strokeRect(door.x-15*U,door.y-40*U,30*U,40*U);
+  if(kind==='mine'){g.fillStyle(0x8b6a3a);g.fillRect(door.x-21*U,door.y-46*U,6*U,46*U);g.fillRect(door.x+15*U,door.y-46*U,6*U,46*U);g.fillRect(door.x-21*U,door.y-52*U,42*U,6*U)}
+  if(kind==='wreck'){const m=proj(x+w/2,y+d/2,26*U);g.lineStyle(5,0x4a331c);g.lineBetween(m.x,m.y,m.x+12*U,m.y-70*U)}
 }
 // An old hermit: grey robe, long beard, staff.
 export function hermit(g){

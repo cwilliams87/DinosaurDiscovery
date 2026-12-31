@@ -4,23 +4,23 @@ import {makeForestCode} from '../../core/puzzles.js';
 import {forestCleared} from '../../core/actions.js';
 import {mulberry} from '../../core/rules.js';
 import {good} from '../bbc/engine.js';
-import {tile,proj} from './proj.js';
+import {tile,proj,setGrid} from './proj.js';
 import {explorer,tree} from './art.js';
 import {W,H,iso,gfx,txt,panel,next,reset,ask,chooseItem,say,tween,scope,buzz} from './scene.js';
 
-const OX=200,OY=70,N=8,ROW=4;
+const OX=150,OY=130,N=8,ROW=4;
 const walkTo=(o,x,y,ms)=>tween(o,{x:OX+proj(x,y).x,y:OY+proj(x,y).y},ms,'Sine.easeInOut');
 
 function scene(){
-  reset();const bg=gfx(-2000);bg.fillStyle(0x0f1d15);bg.fillRect(0,0,W,H);
+  reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x0f1d15);bg.fillRect(0,0,W,H);
   const ground=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(ground,x,y,y===ROW?0xb98f58:((x+y)%2?0x3f7a3a:0x376c34),0x10200f);
   const rnd=mulberry(7);
-  for(let x=0;x<N;x++)for(let y=0;y<N;y++){if(y===ROW)continue;
+  for(let x=0;x<N;x++)for(let y=0;y<N;y++){if(y===ROW||y===ROW+1)continue;                // trees are tall: keep the path clear of them
     for(const j of[0,1]){const tx=x+.2+rnd()*.6,ty=y+.2+rnd()*.6,g=gfx(tx+ty,OX,OY);tree(g,tx,ty,[0x2f7a35,0x2a6a30,0x3a8a3c][Math.floor(rnd()*3)]);if(rnd()<.45)break}}
   // creepers hanging across the path around x=4..5, drawn above the trees
   const v=gfx(5000,OX,OY),r2=mulberry(99);
-  for(let k=0;k<26;k++){const x0=3.6+r2()*2,y0=ROW-1.2+r2()*2.6,a=proj(x0,y0,90+r2()*30),b=proj(x0+(r2()-.5)*.6,y0+(r2()-.5)*.6,r2()*40);
+  for(let k=0;k<26;k++){const x0=3.6+r2()*2,y0=ROW-1.2+r2()*2.6,a=proj(x0,y0,120+r2()*40),b=proj(x0+(r2()-.5)*.6,y0+(r2()-.5)*.6,r2()*55);
     v.lineStyle(3+r2()*2,0x2f9a3a);v.beginPath();v.moveTo(a.x,a.y);
     for(let t=1;t<=8;t++){const f=t/8;v.lineTo(a.x+(b.x-a.x)*f+Math.sin(f*7+k)*7,a.y+(b.y-a.y)*f)}v.strokePath();
     v.fillStyle(0x6fdc6a);v.fillCircle(b.x,b.y,3.5)}

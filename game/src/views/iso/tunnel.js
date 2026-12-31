@@ -6,7 +6,7 @@ import {explorer} from './art.js';
 import {W,H,iso,gfx,txt,reset,ask,chooseItem,panel} from './scene.js';
 import {dpad} from './dpad.js';
 
-const S=16,OX=70,OY=100,WH=14,cell=32;                      // 1280x1024 logical units -> 32 per grid cell, 16 screen px each
+const S=18,OX=40,OY=100,WH=16,cell=32;                      // 1280x1024 logical units -> 32 per grid cell, 16 screen px each
 const pr=(x,y,z=0)=>({x:OX+x/cell*S,y:OY+(1024-y)/cell*S-z});
 const quad=(g,pts,c)=>{g.fillStyle(c);g.fillPoints(pts,true)};
 function passage(g,col){

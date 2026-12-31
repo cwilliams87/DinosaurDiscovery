@@ -3,15 +3,15 @@ import {session} from '../../core/session.js';
 import {makeCliffWords} from '../../core/puzzles.js';
 import {cliffClimbed} from '../../core/actions.js';
 import {good} from '../bbc/engine.js';
-import {tile,slab,proj} from './proj.js';
+import {tile,slab,proj,setGrid} from './proj.js';
 import {explorer,tree} from './art.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,ask,chooseItem,tween,scope,buzz} from './scene.js';
 
-const OX=228,OY=200,CH=120,N=8;
+const OX=150,OY=190,CH=150,N=8;
 const at=(x,y,z=0)=>({x:OX+proj(x,y,z).x,y:OY+proj(x,y,z).y});
 
 function scene(top){
-  reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
+  reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const g=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(g,x,y,(x+y)%2?0x7fb35a:0x73a751,0x203018);
   const c=gfx(4+8+1,OX,OY);slab(c,0,0,4,N,CH,0x9a7a52);                                 // the cliff: plateau on x<4, face looks towards +x

@@ -4,16 +4,16 @@ import {makeAnagram} from '../../core/puzzles.js';
 import {snakesPassed} from '../../core/actions.js';
 import {mulberry} from '../../core/rules.js';
 import {good} from '../bbc/engine.js';
-import {tile,proj} from './proj.js';
+import {tile,proj,setGrid} from './proj.js';
 import {explorer,tree,snake} from './art.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,ask,tween,scope,buzz} from './scene.js';
 
-const OX=200,OY=70,N=8,ROW=4;
+const OX=150,OY=130,N=8,ROW=4;
 const at=(x,y)=>({x:OX+proj(x,y).x,y:OY+proj(x,y).y});
 const walkTo=(o,x,y,ms)=>tween(o,{x:at(x,y).x,y:at(x,y).y},ms,'Sine.easeInOut');
 
 function scene(){
-  reset();const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
+  reset();setGrid(64);const bg=gfx(-2000);bg.fillStyle(0x14231b);bg.fillRect(0,0,W,H);
   const ground=gfx(-1000,OX,OY);
   for(let x=0;x<N;x++)for(let y=0;y<N;y++)tile(ground,x,y,y===ROW?0xc9a36a:((x+y)%2?0x6fae4f:0x63a047),0x203018);
   const rnd=mulberry(23);

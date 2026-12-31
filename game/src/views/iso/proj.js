@@ -1,6 +1,8 @@
 // Top-down 3/4 projection (A Link to the Past / Harvest Moon): a grid cell is S x S screen pixels, +x is right, +y is down,
 // z lifts things up the screen. One "art pixel" is PX screen pixels, so a 16-px tile is 48 px on screen.
-export const S=48,PX=3,TW=S,TH=S,OUT=0x1b1420;
+export let S=48,PX=3;                 // live bindings: outdoor scenes switch to 64-px cells with setGrid(64), everything else uses 48
+export const OUT=0x1b1420;
+export const setGrid=n=>{S=n;PX=n/16};
 export const proj=(x,y,z=0)=>({x:x*S,y:y*S-z});
 export const shade=(c,f)=>{const r=Math.min(255,((c>>16)&255)*f)|0,g=Math.min(255,((c>>8)&255)*f)|0,b=Math.min(255,(c&255)*f)|0;return(r<<16)|(g<<8)|b};
 export function poly(g,pts,fill,alpha=1){g.fillStyle(fill,alpha);g.fillPoints(pts,true)}

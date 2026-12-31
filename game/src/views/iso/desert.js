@@ -6,7 +6,7 @@ import {proj,shade} from './proj.js';
 import {explorer} from './art.js';
 import {W,H,gfx,txt,reset,ask,chooseItem} from './scene.js';
 
-const S=16,OX=90,OY=110;                          // 40x24 desert, 16 screen px per cell (= one 16-px tile at 1x)
+const S=19,OX=24,OY=100;                          // 40x24 desert, 16 screen px per cell (= one 16-px tile at 1x)
 const pr=(x,y,z=0)=>({x:OX+x*S,y:OY+y*S-z});
 const quad=(g,pts,col)=>{g.fillStyle(col);g.fillPoints(pts,true)};
 function field(g,D){
@@ -24,8 +24,8 @@ function build(D){
   const place=()=>{const p=pr(D.px+.5,D.py+.5);pl.setPosition(p.x,p.y+2)};
   const redraw=()=>{field(g,D);place()};redraw();
   txt(30,24,'The desert',{fontSize:'30px',color:'#f3d77a'});
-  txt(90,520,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
-  const c={x:772,y:170};for(const[l,dx,dy]of[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]])txt(c.x+dx*26,c.y+dy*26,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
+  txt(24,570,'Red mountains cannot be climbed. The green strips are the three tracks out of the desert.',{fontSize:'16px',color:'#c9d6b8',wordWrap:{width:400}});
+  const c={x:700,y:590};for(const[l,dx,dy]of[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]])txt(c.x+dx*26,c.y+dy*26,l,{fontSize:'20px',fontStyle:'bold',color:'#f3d77a'}).setOrigin(.5);
   return redraw}
 const dirText='In which direction do you want to go?';
 export async function desert(){

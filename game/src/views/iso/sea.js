@@ -7,7 +7,7 @@ import {rowboat,rock} from './art.js';
 import {W,H,iso,gfx,txt,zone,post,next,panel,reset,ask,gameOver,reflow,tween,scope,chooseItem} from './scene.js';
 import {dpad} from './dpad.js';
 
-const S=30,OX=100,OY=100;
+const S=36,OX=60,OY=100;
 const pr=(u,v,z=0)=>({x:OX+u*S,y:OY+v*S-z});
 const quad=(g,pts,c)=>{g.fillStyle(c);g.fillPoints(pts,true)};
 const PUSH={16:[-1,-1],32:[-1,0],64:[0,1],128:[-1,1],144:[1,-1],192:[1,0]};
