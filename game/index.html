@@ -2,16 +2,27 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dinosaur Discovery</title>
+<link rel="icon" href="data:,">
 <style>
-html,body{margin:0;height:100%;background:#111;color:#999;font:13px monospace}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center}
-canvas{width:min(96vw,calc(96vh*1.25));image-rendering:pixelated;border:2px solid #333;background:#000;outline:none}
-p{margin:.5em;text-align:center;max-width:640px}
-</style></head><body>
-<canvas id="c" width="640" height="512" tabindex="0"></canvas>
-<p>Keyboard game. Arrow keys move, type the first letter of an answer then press RETURN (BACKSPACE undoes), SPACE continues, ESC saves.
-A faithful browser rebuild of the 1985 BBC Micro game; see <code>archive/</code> for the research.</p>
-<script src="map1.js"></script>
-<script src="rules.js"></script>
-<script src="game.js"></script>
+html,body{margin:0;height:100%;background:#0d1210;color:#9fb08e;font:13px "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}
+#toggle{position:fixed;top:12px;right:12px;z-index:20;display:flex;background:#10160fcc;border:2px solid #d9b95a;border-radius:999px;padding:3px;backdrop-filter:blur(4px);box-shadow:0 2px 10px #0008}
+#crt{position:fixed;top:12px;right:196px;z-index:20;font:600 14px "Segoe UI",Roboto,Arial,sans-serif;color:#d9e6c8;background:#10160fcc;border:2px solid #d9b95a;border-radius:999px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(4px)}
+#crt.on{background:#d9b95a;color:#1b1608}
+body[data-view=iso] #crt{display:none}
+#toggle button{font:600 14px "Segoe UI",Roboto,Arial,sans-serif;color:#d9e6c8;background:none;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}
+#toggle button.on{background:#d9b95a;color:#1b1608}
+#toggle button:not(.on):hover{background:#ffffff18}
+#note{position:fixed;top:56px;right:14px;z-index:20;color:#f3d77a;font-size:13px;text-shadow:0 1px 3px #000}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#help{position:fixed;left:0;right:0;bottom:4px;text-align:center;pointer-events:none;z-index:5;font-size:12px}
+body[data-view=iso] #help{display:none}
+</style></head><body data-view="bbc">
+<div id="game"></div>
+<div id="fade"></div>
+<button id="crt" tabindex="-1" aria-pressed="false" title="Scanlines and screen curve for the Classic look">CRT</button>
+<div id="toggle" role="group" aria-label="Graphics style"><button data-m="classic" tabindex="-1" title="BBC Micro graphics (F2 switches)">Classic</button><button data-m="modern" tabindex="-1" title="Isometric graphics (F2 switches)">Modern</button></div>
+<div id="note" aria-live="polite"></div>
+<p id="help">Arrow keys move &middot; first letter of an answer, then RETURN (BACKSPACE undoes) &middot; SPACE continues &middot; ESC saves &middot; F2 switches graphics</p>
+<script type="module" src="/src/main.js"></script>
 </body></html>
