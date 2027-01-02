@@ -35,6 +35,21 @@ Look at `out/<style>/_preview/vignette.png` (scene) and `set.png` (all sprites).
 Findings from the first pass: without an outline, contrast must come from the palette (micro-flat's first version
 lost the dinosaur in the grass); dithering a band across a repeating 16px tile makes visible stripes, so tiles stay flat with a few tufts.
 
+## SNES 16-bit (`snes/`)
+
+The three styles above use a deliberately tiny test set and look simplistic. `snes/` is the fuller pass: a 256x224 scene
+(the SNES frame) with sprites 2-4x larger, 5-6 tone hue-shifted ramps (every sprite stays under 16 colours), layered
+parallax-style backgrounds (sky gradient, clouds, mountains, pine ridge, meadow, pond, path), cast shadows and glow.
+
+```sh
+./pxl.sh build snes/snes.px.js --out out/snes-16bit     # see out/snes-16bit/_preview/valley.png and cast.png
+```
+
+- `snes/palette.px.js`: palette, ramps and the shading helpers. `rim`/`bevel`/`blob` light any silhouette from the upper-left
+  (bright rim, dark core shadow), which is what gives the rounded hand-shaded look without hand-drawing every pixel.
+- `snes/sprites.px.js`: bronto, explorer, oak, pine, bush, rock, chest, gem, clouds, flower/tuft brush parts.
+- `snes/scene.px.js`: the "Dino Valley" scene.
+
 ## Adding a style
 
 1. Copy a file in `styles/`, change the header comment, `S` and `pal` (keys are fixed, see `subjects/test-set.px.js`).
