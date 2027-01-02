@@ -1,0 +1,78 @@
+name: Deploy game
+
+# main      -> site root            https://<user>.github.io/DinosaurDiscovery/
+# branch X  -> /branches/<X>/       (slashes become dashes)
+# tag v*    -> /releases/<tag>/
+# Run manually from the Actions tab: pick a branch or tag in "Use workflow from".
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One deploy at a time: they all write to the same gh-pages branch.
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+
+      - name: Build
+        working-directory: game
+        run: |
+          npm ci
+          npm run build
+          echo "${GITHUB_SHA::7} $(date -u +%Y-%m-%d\ %H:%M) UTC" > dist/version.txt
+
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Publish to gh-pages
+        run: |
+          set -euo pipefail
+          name=$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')
+          if [ "$GITHUB_REF_TYPE" = tag ]; then dest="releases/$name"
+          elif [ "$GITHUB_REF_NAME" = main ]; then dest=.
+          else dest="branches/$name"; fi
+
+          cd pages
+          if [ "$dest" = . ]; then
+            # Replace the root build but keep the version folders.
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name branches ! -name releases ! -name versions.html -exec rm -rf {} +
+          else
+            rm -rf "$dest"; mkdir -p "$dest"
+          fi
+          cp -a ../game/dist/. "$dest"/
+          touch .nojekyll
+
+          # versions.html: one line per published version (names are sanitised above).
+          {
+            echo '<!doctype html><meta charset="utf-8"><title>Game versions</title><h1>Versions</h1><ul>'
+            echo "<li><a href=\"./\">main (latest)</a> $(cat version.txt 2>/dev/null || true)</li>"
+            for f in releases/*/version.txt branches/*/version.txt; do
+              [ -f "$f" ] || continue
+              d=$(dirname "$f"); echo "<li><a href=\"$d/\">$d</a> $(cat "$f")</li>"
+            done
+            echo '</ul>'
+          } > versions.html
+
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || git commit -qm "Deploy $GITHUB_REF_NAME @ ${GITHUB_SHA::7}"
+          git push origin gh-pages
