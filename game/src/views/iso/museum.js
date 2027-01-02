@@ -4,7 +4,8 @@ import {proj,slab,poly} from './proj.js';
 import {explorer} from './art.js';
 import {drawRoom,shelf} from './room.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,bar,dismiss,MONO,scope} from './scene.js';
-import {renderMap,mapCanvas} from '../bbc/map.js';
+import {renderMap} from '../bbc/map.js';
+import {chart,CHART} from './map.js';
 
 const OX=228,OY=215;
 const BOOKS=['Sea Charts','Incubators','Hatching Eggs','Geology','Explorers','Dinosaurs','Crystallography','Atlas'];
@@ -24,10 +25,10 @@ function bookPanel(title,text){
   return dismiss().finally(close)}
 
 async function atlas(){
-  G.reg='all';renderMap();
+  G.reg='all';renderMap(chart,CHART);
   const close=scope(),D=9000,key='atlas';
   if(!iso.scene.textures.exists(key))iso.scene.textures.createCanvas(key,640,400);
-  const t=iso.scene.textures.get(key),c=t.getContext();c.imageSmoothingEnabled=false;c.drawImage(mapCanvas,0,0,640,400);t.refresh();
+  const t=iso.scene.textures.get(key),c=t.getContext();c.imageSmoothingEnabled=false;c.drawImage(chart,0,0,640,400);t.refresh();
   const v=gfx(D);v.fillStyle(0,.55);v.fillRect(0,0,W,H);
   const p=gfx(D+1);panel(p,W/2-350,40,700,560,{});
   iso.objs.push(iso.scene.add.image(W/2,40+30+200,key).setDepth(D+2));

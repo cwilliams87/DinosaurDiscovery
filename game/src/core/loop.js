@@ -27,10 +27,14 @@ async function worldStep(getView){const view=getView();
   await view.interlude();
   return await runScene(getView,m);
 }
+// The title and menus hold no game state, so a view switch just restarts them in the new view (like a map prompt).
+async function titleStep(getView){
+  for(;;){const view=getView();atPrompt=view;
+    try{await view.title();return}catch(e){if(e!==CANCEL)throw e}finally{atPrompt=null}}}
 export async function runGame(getView,{skipTitle=false}={}){
   for(;;){
     try{
-      if(!skipTitle)await getView().title();skipTitle=false;
+      if(!skipTitle)await titleStep(getView);skipTitle=false;
       for(;;){
         const view=getView();
         const r=G.P===29?await runScene(getView,'island'):await worldStep(getView);

@@ -5,7 +5,8 @@ import {proj,tile,slab,S,setGrid} from './proj.js';
 import {sprite} from './sprites.js';
 import {explorer,tree,rock,building} from './art.js';
 import {W,H,iso,gfx,txt,zone,panel,next,post,reset,bar,inventory,tween} from './scene.js';
-import {renderMap,mapCanvas} from '../bbc/map.js';
+import Phaser from 'phaser';
+import {renderMap} from '../bbc/map.js';
 
 // The overland junction as a top-down clearing. Paths leave along the grid axes: N = -y, E = +x, S = +y, W = -x.
 const N=9,C=4,OX=150,OY=72;
@@ -15,12 +16,17 @@ const THEME={1:[0x6fae4f,0x63a047,'tree'],3:[0x6fae4f,0x63a047,'tree'],9:[0x74b5
 const BUILDING={shed:[6,6,2,2],museum:[6,6,2,2],mine:[6,6,2,2],wreck:[5.8,5.8,2.2,2.2]};
 const SIGNS={N:'North',E:'East',S:'South',W:'West'};
 
+// The explored-map panel: the same bitmap as the Classic map, recoloured as a parchment chart (parchment, brown ink, green land, blue sea).
+export const CHART={Y:[240,226,184,255],R:[90,61,28,255],L:[106,168,79,255],B:[52,112,174,255]};
+export const chart=document.createElement('canvas');chart.width=320;chart.height=200;
 function minimap(){
-  const key='mini';if(!iso.scene.textures.exists(key))iso.scene.textures.createCanvas(key,320,200);
-  const t=iso.scene.textures.get(key),ctx=t.getContext();renderMap();ctx.drawImage(mapCanvas,0,0);t.refresh();
+  const key='mini';if(!iso.scene.textures.exists(key)){iso.scene.textures.addCanvas(key,chart).setFilter(Phaser.Textures.FilterMode.NEAREST)}
+  renderMap(chart,CHART);iso.scene.textures.get(key).refresh();
+  const g=gfx(7500);panel(g,920,60,340,220);
   const img=iso.scene.add.image(930,70,key).setOrigin(0).setDepth(7600);iso.objs.push(img);
-  const g=gfx(7500);panel(g,920,60,340,220);img.setPosition(930,70);
-  const n=NODEXY[G.P];if(n){const m=gfx(7700,930+n[0]/4,70+(1024-n[1])/4);m.lineStyle(3,0x000000);m.lineBetween(-7,-7,7,7);m.lineBetween(7,-7,-7,7);
+  const f=gfx(7650);f.lineStyle(3,0x1b1420);f.strokeRect(930,70,320,200);
+  const n=NODEXY[G.P];if(n){const m=gfx(7700,930+n[0]/4,70+(1024-n[1])/4);
+    m.lineStyle(7,0x1b1420);m.lineBetween(-7,-7,7,7);m.lineBetween(7,-7,-7,7);m.lineStyle(3,0xe2432e);m.lineBetween(-7,-7,7,7);m.lineBetween(7,-7,-7,7);
     iso.scene.tweens.add({targets:m,alpha:.15,yoyo:true,repeat:-1,duration:450})}
   txt(930,286,'Map of what you have explored',{fontSize:'15px',color:'#9fb08e'});
 }
