@@ -1,0 +1,274 @@
+{
+ "frames": {
+  "valley_walk_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_1": {
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_2": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_3": {
+   "frame": {
+    "x": 720,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_4": {
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_5": {
+   "frame": {
+    "x": 1200,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_6": {
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_7": {
+   "frame": {
+    "x": 1680,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_8": {
+   "frame": {
+    "x": 1920,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_9": {
+   "frame": {
+    "x": 2160,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_10": {
+   "frame": {
+    "x": 2400,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  },
+  "valley_walk_11": {
+   "frame": {
+    "x": 2640,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 160
+   },
+   "duration": 125
+  }
+ },
+ "meta": {
+  "app": "pxl",
+  "image": "valley_walk.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2880,
+   "h": 160
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "valley_walk",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -240,7 +240,7 @@
     "h": 16
    }
   },
-  "water": {
+  "water_0": {
    "frame": {
     "x": 0,
     "y": 86,
@@ -258,7 +258,71 @@
    "sourceSize": {
     "w": 16,
     "h": 16
-   }
+   },
+   "duration": 250
+  },
+  "water_1": {
+   "frame": {
+    "x": 18,
+    "y": 86,
+    "w": 16,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 16
+   },
+   "duration": 250
+  },
+  "water_2": {
+   "frame": {
+    "x": 36,
+    "y": 86,
+    "w": 16,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 16
+   },
+   "duration": 250
+  },
+  "water_3": {
+   "frame": {
+    "x": 54,
+    "y": 86,
+    "w": 16,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 16
+   },
+   "duration": 250
   }
  },
  "meta": {
@@ -269,6 +333,14 @@
    "w": 160,
    "h": 102
   },
-  "scale": "1"
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "water",
+    "from": 12,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
  }
 }

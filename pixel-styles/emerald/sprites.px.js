@@ -10,7 +10,12 @@ sprite("tall", { w: 16, h: 16 }, rect(0, 0, 16, 16, "e"), (c) => {              
   for (const y0 of [2, 6, 10, 14]) for (let x = 0; x < 16; x++) { const y = y0 + ((x % 4) < 2 ? 0 : 1); c.px(x, y, "d"); if (x % 4 === 0) c.px(x, y - 1, "f") }
 })
 sprite("path", { w: 16, h: 16 }, rect(0, 0, 16, 16, "r"), (c) => { for (const [x, y] of [[3, 3], [11, 6], [6, 11], [13, 13]]) { c.px(x, y, "q"); c.px(x + 1, y, "q") } for (const [x, y] of [[8, 2], [1, 8], [12, 11]]) c.px(x, y, "s") })
-sprite("water", { w: 16, h: 16 }, rect(0, 0, 16, 16, "2"), (c) => { for (const [x, y, n] of [[2, 3, 4], [9, 7, 3], [4, 12, 3], [11, 1, 2]]) c.line(x, y, x + n - 1, y, "3"); c.px(13, 10, "4"); c.px(5, 6, "4") })
+// 4 frames, seamless loop: ripple dashes scroll 4px per frame (wrapping at the tile edge) and sparkles twinkle in turn.
+anim("water", { w: 16, h: 16, frames: 4, fps: 4 }, rect(0, 0, 16, 16, "2"), (c) => {
+  for (const [x, y, n] of [[2, 3, 4], [9, 7, 3], [4, 12, 3], [11, 1, 2]]) for (let i = 0; i < n; i++) c.px((x + i + 4 * c.frame) % 16, y, "3")
+  const sp = [[13, 10], [5, 6], [9, 13], [2, 1]]
+  for (const k of [0, 1]) { const [x, y] = sp[(c.frame + 2 * k) % 4]; c.px(x, y, "4") }
+})
 
 // ---------- Round tree (16x32): scalloped canopy, dark outline, trunk ----------
 sprite("tree", { w: 14, h: 30, outline: "t" }, (c) => {
@@ -72,4 +77,36 @@ sprite("bronto", { w: 56, h: 36, outline: "k" }, (c) => {
   for (let x = 17; x <= 35; x += 6) { const top = Math.round(19 - 8 * Math.sqrt(1 - ((x - 27) / 15) ** 2)) + 2; c.rect(x, top, 2, 3, "y"); c.px(x, top, "6") }   // orange back stripes
   c.px(50, 3, "k"); c.px(50, 4, "k"); c.line(51, 6, 54, 6, "P"); c.px(54, 4, "P")               // eye, mouth, nostril
   for (const x of [11, 13, 15, 31, 33, 35]) c.px(x, 35, "6")
+})
+
+// ---------- Explorer walk cycle (front view): shared upper body, legs redrawn per frame: stand, step (left forward), stand, step (right forward) ----------
+sprite("_ex_top", { mx: true }, `
+  ..JJJJJ
+  .JIIIII
+  .IIIIII
+  HHHHHHH
+  .HLLLLL
+  .MNNNNN
+  .MNNNkN
+  .MNNNkN
+  .MNNNNL
+  ..MMNNN
+  ..yyyyy
+  .HIIIII
+  HIJIIII
+  HIJIIII
+  HIIIIII
+  MNIIIII
+  .BBBBBJ`)
+anim("explorer_walk", { w: 14, h: 22, frames: 4, fps: 8, outline: "k" }, (c) => {
+  c.stamp("_ex_top", 0, 0)
+  c.rect(2, 17, 10, 3, "E"); c.rect(2, 17, 1, 3, "D"); c.rect(11, 17, 1, 3, "D")                    // hips
+  const leg = (x, forward) => {                                                                       // a leg 4px wide: denim, then boot; a lifted foot ends one row higher
+    c.rect(x, 20, 4, 1, "E"); c.px(x + (x < 6 ? 0 : 3), 20, "D")
+    const by = forward ? 21 : 20
+    c.rect(x, by, 4, 1, "C"); c.px(x + (x < 6 ? 0 : 3), by, "B")
+    if (!forward) c.rect(x, 21, 4, 1, "_")
+  }
+  const f = c.frame
+  leg(2, f !== 3); leg(8, f !== 1)
 })

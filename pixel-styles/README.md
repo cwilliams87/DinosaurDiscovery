@@ -62,6 +62,13 @@ Each sprite stays inside one 15-colour palette. Tiles are authored once and reus
 ./pxl.sh build emerald/emerald.px.js --out out/emerald     # see out/emerald/_preview/valley.png and cast.png
 ```
 
+### Emerald animation
+
+- `water` is a 4-frame tile: ripple dashes scroll 4px per frame (wrapping at the tile edge) and sparkles twinkle. The map stamps it, so every pond animates.
+- `explorer_walk` is a 4-frame cycle (stand, step, stand, step): shared upper body, legs redrawn per frame, one foot lifts each step. Front view only.
+- `valley_walk` is the scene as a 12-frame animation at 8 fps: the explorer leaves the house door, walks down the path (4px a frame) and stands for 3 frames, with his shadow following.
+  Output: `out/emerald/anims/*.gif`, plus `.json` frame tags and durations for engines. Anims stamped inside a function need `{ frame: n }` to pick their frame.
+
 ## Adding a style
 
 1. Copy a file in `styles/`, change the header comment, `S` and `pal` (keys are fixed, see `subjects/test-set.px.js`).
