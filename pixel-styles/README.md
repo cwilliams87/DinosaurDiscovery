@@ -50,6 +50,18 @@ parallax-style backgrounds (sky gradient, clouds, mountains, pine ridge, meadow,
 - `snes/sprites.px.js`: bronto, explorer, oak, pine, bush, rock, chest, gem, clouds, flower/tuft brush parts.
 - `snes/scene.px.js`: the "Dino Valley" scene.
 
+## Pokemon Emerald (`emerald/`)
+
+GBA overworld look: 240x160 = 15x10 tiles of 16x16, top-down, drawn from a character map (`MAP` in `emerald/scene.px.js`).
+What makes it read as Emerald: outline-free ground tiles (bright yellow-green grass with small V tufts, sand path with a
+2-tone rim, sparkle water with a dark edge and light lip), dark-outlined objects (round scalloped trees packed into a border,
+red-roofed house, 16x24 overworld character), flat 3-4 tone shading with only a subtle rim light, small oval cast shadows.
+Each sprite stays inside one 15-colour palette. Tiles are authored once and reused by the map, so new areas are just new map text.
+
+```sh
+./pxl.sh build emerald/emerald.px.js --out out/emerald     # see out/emerald/_preview/valley.png and cast.png
+```
+
 ## Adding a style
 
 1. Copy a file in `styles/`, change the header comment, `S` and `pal` (keys are fixed, see `subjects/test-set.px.js`).
